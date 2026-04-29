@@ -995,7 +995,7 @@ async function refreshAll() {
 
 async function fetchPlayers() {
   try {
-    const { data, error } = await sb.from('duck_commands').select('*').order('elo', { ascending: false })
+    const { data, error } = await sb.from('players').select('*').order('elo', { ascending: false })
     if (error) throw error
     allPlayers = data || []
     setConnected(true)
@@ -1253,7 +1253,7 @@ async function doSetElo() {
   if (!username || isNaN(newElo)) { toast('Fill in both fields', 'error'); return }
   const p = findPlayer(username)
   if (!p) { toast(`Player "${username}" not found`, 'error'); return }
-  const { error } = await sb.from('duck_commands').update({ elo: newElo, best_elo: Math.max(newElo, p.best_elo||0) }).eq('user_id', p.user_id)
+  const { error } = await sb.from('players').update({ elo: newElo, best_elo: Math.max(newElo, p.best_elo||0) }).eq('user_id', p.user_id)
   if (error) { toast('Failed: ' + error.message, 'error'); return }
   toast(`Set ${p.display_name||p.username}'s ELO to ${newElo}`, 'success')
   document.getElementById('setelo-user').value = ''
@@ -1273,7 +1273,7 @@ async function doResetPlayer() {
   const username = document.getElementById('reset-user').value.trim()
   const p = findPlayer(username)
   if (!p) { toast(`Player "${username}" not found`, 'error'); return }
-  const { error } = await sb.from('duck_commands').update({ elo:1000, wins:0, losses:0, draws:0, streak:0, best_streak:0, best_elo:1000, total_elo_gained:0, total_elo_lost:0 }).eq('user_id', p.user_id)
+  const { error } = await sb.from('players').update({ elo:1000, wins:0, losses:0, draws:0, streak:0, best_streak:0, best_elo:1000, total_elo_gained:0, total_elo_lost:0 }).eq('user_id', p.user_id)
   if (error) { toast('Failed: ' + error.message, 'error'); return }
   toast(`Reset ${p.display_name||p.username}'s stats`, 'success')
   document.getElementById('reset-user').value = ''
@@ -1291,7 +1291,7 @@ async function doRemovePlayer() {
 async function removePlayerByUsername(username) {
   const p = findPlayer(username)
   if (!p) { toast('Player not found', 'error'); return }
-  const { error } = await sb.from('duck_commands').delete().eq('user_id', p.user_id)
+  const { error } = await sb.from('players').delete().eq('user_id', p.user_id)
   if (error) { toast('Failed: ' + error.message, 'error'); return }
   toast(`Removed ${p.display_name||p.username}`, 'success')
   fetchPlayers()
@@ -1311,8 +1311,8 @@ async function doForceWin() {
   const newWElo = w.elo + change
   const newLElo = Math.max(100, l.elo - change)
 
-  const { error: e1 } = await sb.from('duck_commands').update({ elo:newWElo, wins:(w.wins||0)+1, streak:Math.max(0,w.streak||0)+1, best_elo:Math.max(newWElo,w.best_elo||0) }).eq('user_id', w.user_id)
-  const { error: e2 } = await sb.from('duck_commands').update({ elo:newLElo, losses:(l.losses||0)+1, streak:Math.min(0,l.streak||0)-1 }).eq('user_id', l.user_id)
+  const { error: e1 } = await sb.from('players').update({ elo:newWElo, wins:(w.wins||0)+1, streak:Math.max(0,w.streak||0)+1, best_elo:Math.max(newWElo,w.best_elo||0) }).eq('user_id', w.user_id)
+  const { error: e2 } = await sb.from('players').update({ elo:newLElo, losses:(l.losses||0)+1, streak:Math.min(0,l.streak||0)-1 }).eq('user_id', l.user_id)
   const { error: e3 } = await sb.from('match_history').insert({ timestamp:new Date().toISOString(), reported_by:'dashboard', guild_id:'dashboard', result:'win', change, forced:true, player1_id:w.user_id, player1_name:w.display_name||w.username, player1_elo_before:w.elo, player1_elo_after:newWElo, player2_id:l.user_id, player2_name:l.display_name||l.username, player2_elo_before:l.elo, player2_elo_after:newLElo })
 
   if (e1||e2||e3) { toast('Error applying result', 'error'); return }
@@ -1328,8 +1328,8 @@ async function undoLast() {
   const p1 = allPlayers.find(p => p.user_id === last.player1_id)
   const p2 = allPlayers.find(p => p.user_id === last.player2_id)
 
-  if (p1) await sb.from('duck_commands').update({ elo: last.player1_elo_before }).eq('user_id', p1.user_id)
-  if (p2) await sb.from('duck_commands').update({ elo: last.player2_elo_before }).eq('user_id', p2.user_id)
+  if (p1) await sb.from('players').update({ elo: last.player1_elo_before }).eq('user_id', p1.user_id)
+  if (p2) await sb.from('players').update({ elo: last.player2_elo_before }).eq('user_id', p2.user_id)
   await sb.from('match_history').delete().eq('id', last.id)
 
   toast(`Undid match: ${last.player1_name} vs ${last.player2_name}`, 'success')
@@ -1345,7 +1345,7 @@ async function doClearHistory() {
 
 async function doNewSeason() {
   const name = document.getElementById('new-season-name').value.trim() || 'New Season'
-  const { error: e1 } = await sb.from('duck_commands').update({ elo:1000, wins:0, losses:0, draws:0, streak:0, best_streak:0, best_elo:1000, total_elo_gained:0, total_elo_lost:0 }).neq('user_id','')
+  const { error: e1 } = await sb.from('players').update({ elo:1000, wins:0, losses:0, draws:0, streak:0, best_streak:0, best_elo:1000, total_elo_gained:0, total_elo_lost:0 }).neq('user_id','')
   const { error: e2 } = await sb.from('match_history').delete().neq('id', 0)
   const { data: existing } = await sb.from('settings').select('id').limit(1).maybeSingle()
   if (existing) { await sb.from('settings').update({ season_name: name }).eq('id', existing.id) }
