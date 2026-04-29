@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Cosmic Rankings — ELO Leaderboard</title>
+<title>Cosmic Rankings — Control Panel</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏆</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,13 +11,13 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-/* ─── RESET & BASE ─────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
   --void-950: #03020a;
   --void-900: #07040f;
   --void-800: #0e0820;
+  --void-750: #120b28;
   --void-700: #160d30;
   --cosmic: #8b5cf6;
   --cosmic-light: #a78bfa;
@@ -29,647 +29,853 @@
   --bronze: #cd7c54;
   --emerald: #10b981;
   --red: #ef4444;
+  --amber: #f59e0b;
+  --sidebar-w: 240px;
   --font-display: 'Orbitron', monospace;
   --font-body: 'Rajdhani', sans-serif;
   --font-mono: 'Share Tech Mono', monospace;
 }
 
 html { scroll-behavior: smooth; }
-
 body {
   background: var(--void-950);
   color: #e2e8f0;
   font-family: var(--font-body);
   overflow-x: hidden;
   min-height: 100vh;
-  cursor: default;
 }
 
-::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: var(--void-900); }
 ::-webkit-scrollbar-thumb { background: var(--cosmic-dark); border-radius: 2px; }
 
-/* ─── BACKGROUND LAYERS ────────────────────────────────────── */
+/* ─── BG ─────────────────────────────────────────────── */
 #bg-stars {
   position: fixed; inset: 0; pointer-events: none; z-index: 0;
   background-image:
-    radial-gradient(1px 1px at 8% 12%, rgba(255,255,255,.65) 0%, transparent 100%),
-    radial-gradient(1px 1px at 22% 38%, rgba(255,255,255,.4) 0%, transparent 100%),
-    radial-gradient(1px 1px at 37% 8%,  rgba(255,255,255,.7) 0%, transparent 100%),
-    radial-gradient(1px 1px at 51% 62%, rgba(255,255,255,.3) 0%, transparent 100%),
-    radial-gradient(1px 1px at 66% 22%, rgba(255,255,255,.55) 0%, transparent 100%),
-    radial-gradient(1px 1px at 78% 78%, rgba(255,255,255,.4) 0%, transparent 100%),
-    radial-gradient(1px 1px at 91% 43%, rgba(255,255,255,.6) 0%, transparent 100%),
-    radial-gradient(1px 1px at 14% 82%, rgba(255,255,255,.3) 0%, transparent 100%),
-    radial-gradient(1px 1px at 58% 91%, rgba(255,255,255,.5) 0%, transparent 100%),
-    radial-gradient(2px 2px at 33% 53%, rgba(167,139,250,.45) 0%, transparent 100%),
-    radial-gradient(2px 2px at 73% 18%, rgba(56,189,248,.4) 0%, transparent 100%),
-    radial-gradient(1px 1px at 4%  50%, rgba(255,255,255,.5) 0%, transparent 100%),
-    radial-gradient(1px 1px at 94% 87%, rgba(255,255,255,.4) 0%, transparent 100%),
-    radial-gradient(1px 1px at 44% 29%, rgba(255,255,255,.6) 0%, transparent 100%),
-    radial-gradient(1px 1px at 83% 57%, rgba(255,255,255,.3) 0%, transparent 100%),
-    radial-gradient(1px 1px at 17% 64%, rgba(244,114,182,.35) 0%, transparent 100%),
-    radial-gradient(1px 1px at 60% 5%,  rgba(255,255,255,.5) 0%, transparent 100%),
-    radial-gradient(1px 1px at 48% 75%, rgba(255,255,255,.25) 0%, transparent 100%);
+    radial-gradient(1px 1px at 8% 12%, rgba(255,255,255,.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 22% 38%, rgba(255,255,255,.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 37% 8%, rgba(255,255,255,.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 51% 62%, rgba(255,255,255,.25) 0%, transparent 100%),
+    radial-gradient(1px 1px at 66% 22%, rgba(255,255,255,.45) 0%, transparent 100%),
+    radial-gradient(1px 1px at 78% 78%, rgba(255,255,255,.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 91% 43%, rgba(255,255,255,.5) 0%, transparent 100%),
+    radial-gradient(2px 2px at 33% 53%, rgba(167,139,250,.35) 0%, transparent 100%),
+    radial-gradient(2px 2px at 73% 18%, rgba(56,189,248,.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 14% 82%, rgba(244,114,182,.25) 0%, transparent 100%);
 }
-
-#bg-nebula {
-  position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background:
-    radial-gradient(ellipse 60% 50% at 20% 20%, rgba(139,92,246,.09) 0%, transparent 70%),
-    radial-gradient(ellipse 40% 40% at 80% 80%, rgba(56,189,248,.06) 0%, transparent 70%),
-    radial-gradient(ellipse 30% 40% at 90% 5%,  rgba(244,114,182,.07) 0%, transparent 70%);
-}
-
 #bg-grid {
   position: fixed; inset: 0; pointer-events: none; z-index: 0;
   background-image:
-    linear-gradient(rgba(139,92,246,.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(139,92,246,.04) 1px, transparent 1px);
+    linear-gradient(rgba(139,92,246,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139,92,246,.03) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
-#scanline {
-  position: fixed; inset: 0; pointer-events: none; z-index: 1;
-  background: repeating-linear-gradient(
-    0deg, transparent, transparent 2px,
-    rgba(139,92,246,.015) 2px, rgba(139,92,246,.015) 4px
-  );
-}
+/* ─── LAYOUT ────────────────────────────────────────── */
+#shell { display: flex; min-height: 100vh; position: relative; z-index: 2; }
 
-/* ─── LAYOUT ───────────────────────────────────────────────── */
-#app { position: relative; z-index: 2; min-height: 100vh; display: flex; flex-direction: column; }
-.container { max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; width: 100%; }
-
-/* ─── NAVBAR ───────────────────────────────────────────────── */
-#navbar {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-  transition: all .4s ease;
-  padding: 0 1.25rem;
+/* ─── SIDEBAR ───────────────────────────────────────── */
+#sidebar {
+  width: var(--sidebar-w);
+  background: rgba(7,4,15,.96);
+  border-right: 1px solid rgba(139,92,246,.15);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0;
+  z-index: 50;
+  backdrop-filter: blur(20px);
+  transition: transform .3s ease;
 }
-#navbar.scrolled {
-  background: rgba(7,4,15,.94);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(139,92,246,.18);
-  box-shadow: 0 4px 30px rgba(139,92,246,.08);
+.sb-logo {
+  display: flex; align-items: center; gap: .75rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border-bottom: 1px solid rgba(139,92,246,.1);
 }
-.nav-inner {
-  max-width: 1200px; margin: 0 auto;
-  display: flex; align-items: center; justify-content: space-between;
-  height: 64px;
-}
-.nav-logo { display: flex; align-items: center; gap: .75rem; text-decoration: none; }
-.nav-logo-icon {
-  width: 36px; height: 36px; border-radius: 8px;
+.sb-logo-icon {
+  width: 34px; height: 34px; border-radius: 8px;
   background: linear-gradient(135deg, var(--cosmic), var(--nova));
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.1rem;
-  box-shadow: 0 0 20px rgba(139,92,246,.4);
-  position: relative;
+  font-size: 1rem; box-shadow: 0 0 16px rgba(139,92,246,.5);
+  position: relative; flex-shrink: 0;
 }
-.nav-logo-dot {
+.sb-live-dot {
   position: absolute; top: -3px; right: -3px;
-  width: 10px; height: 10px; border-radius: 50%;
-  background: var(--emerald);
-  border: 2px solid var(--void-950);
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--emerald); border: 2px solid var(--void-950);
   animation: livePulse 1.5s ease-in-out infinite;
 }
-.nav-wordmark { font-family: var(--font-display); font-size: 1rem; font-weight: 700; letter-spacing: .12em; }
-.nav-wordmark span:first-child { color: #fff; }
-.nav-wordmark span:last-child { color: var(--cosmic-light); margin-left: .25rem; }
-.nav-links { display: flex; gap: 1.5rem; }
-.nav-links a {
-  font-family: var(--font-body); font-weight: 600; font-size: .8rem;
-  color: #94a3b8; text-decoration: none; letter-spacing: .2em; text-transform: uppercase;
-  transition: color .2s;
-}
-.nav-links a:hover { color: var(--cosmic-light); }
-.live-badge {
-  display: flex; align-items: center; gap: .4rem;
-  padding: .35rem .75rem; border-radius: 999px;
-  border: 1px solid rgba(16,185,129,.3);
-  background: rgba(16,185,129,.06);
-}
-.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); animation: livePulse 1.5s ease-in-out infinite; }
-.live-text { font-family: var(--font-mono); font-size: .7rem; color: var(--emerald); letter-spacing: .2em; }
+.sb-wordmark { font-family: var(--font-display); font-size: .75rem; font-weight: 700; letter-spacing: .1em; line-height: 1.3; }
+.sb-wordmark span:first-child { color: #fff; display: block; }
+.sb-wordmark span:last-child { color: var(--cosmic-light); font-size: .62rem; }
 
-/* ─── HERO ─────────────────────────────────────────────────── */
-#hero { padding: 6.5rem 1.25rem 3.5rem; text-align: center; position: relative; overflow: hidden; }
-
-.hero-glow {
-  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-  width: 600px; height: 600px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(139,92,246,.22) 0%, rgba(56,189,248,.08) 50%, transparent 70%);
-  filter: blur(60px);
+.sb-section-label {
+  font-family: var(--font-mono); font-size: .6rem; color: #334155;
+  letter-spacing: .25em; text-transform: uppercase;
+  padding: 1.1rem 1.25rem .4rem;
 }
-
-.hero-eyebrow {
-  font-family: var(--font-mono); font-size: .7rem;
-  color: var(--cosmic-light); letter-spacing: .4em; text-transform: uppercase;
-  margin-bottom: .75rem; display: block;
+.sb-nav { flex: 1; overflow-y: auto; padding-bottom: 1rem; }
+.sb-item {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .6rem 1.25rem; cursor: pointer;
+  font-family: var(--font-body); font-weight: 600; font-size: .9rem;
+  color: #475569; text-decoration: none;
+  transition: all .18s; position: relative;
+  border-left: 2px solid transparent;
+  margin: 1px 0;
+}
+.sb-item:hover { color: #94a3b8; background: rgba(139,92,246,.06); }
+.sb-item.active {
+  color: var(--cosmic-light); background: rgba(139,92,246,.1);
+  border-left-color: var(--cosmic);
+}
+.sb-item .sb-icon { font-size: 1rem; width: 20px; text-align: center; }
+.sb-badge {
+  margin-left: auto; background: var(--cosmic-dark);
+  color: #fff; font-family: var(--font-mono); font-size: .6rem;
+  padding: 1px 6px; border-radius: 999px; min-width: 20px; text-align: center;
 }
 
-.hero-title {
-  font-family: var(--font-display); font-weight: 900;
-  font-size: clamp(2.5rem, 8vw, 5.5rem);
-  line-height: 1.05; letter-spacing: -.02em;
-  margin-bottom: 1rem;
+.sb-footer {
+  border-top: 1px solid rgba(139,92,246,.1);
+  padding: 1rem 1.25rem;
 }
-
-.shimmer-text {
-  background: linear-gradient(90deg, var(--cosmic-light) 0%, var(--nova) 25%, var(--plasma) 50%, var(--nova) 75%, var(--cosmic-light) 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 4s linear infinite;
-}
-
-.hero-sub {
-  font-family: var(--font-body); font-size: 1.1rem; color: #64748b;
-  max-width: 480px; margin: 0 auto 2.5rem;
-}
-
-/* Stats bar */
-.stats-bar {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 1rem; max-width: 560px; margin: 0 auto 2.5rem;
-}
-.stat-card {
-  background: rgba(14,8,32,.8); backdrop-filter: blur(12px);
-  border: 1px solid rgba(139,92,246,.18); border-radius: 14px;
-  padding: 1rem .75rem; text-align: center;
-  animation: fadeUp .6s ease-out both;
-}
-.stat-icon { font-size: 1.4rem; margin-bottom: .25rem; display: block; }
-.stat-value { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; color: #fff; display: block; }
-.stat-label { font-family: var(--font-mono); font-size: .65rem; color: #475569; letter-spacing: .2em; text-transform: uppercase; margin-top: .15rem; display: block; }
-
-/* Top player card */
-#leader-card-wrap { max-width: 600px; margin: 0 auto; position: relative; }
-.leader-glow {
-  position: absolute; inset: -2px; border-radius: 18px;
-  background: linear-gradient(135deg, rgba(251,191,36,.25), rgba(139,92,246,.25));
-  filter: blur(18px); opacity: .7;
-}
-#leader-card {
-  position: relative;
-  background: rgba(14,8,32,.85); backdrop-filter: blur(14px);
-  border: 1px solid rgba(251,191,36,.28); border-radius: 18px;
-  padding: 1.5rem 1.5rem 1.25rem;
-  box-shadow: 0 0 30px rgba(251,191,36,.12), inset 0 0 30px rgba(251,191,36,.03);
-}
-.leader-inner { display: flex; align-items: center; gap: 1.25rem; }
-.leader-medal {
-  width: 72px; height: 72px; border-radius: 50%; flex-shrink: 0;
-  background: linear-gradient(135deg, #facc15, #f59e0b, #ea580c);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 2rem;
-  position: relative;
-  animation: rankPulse1 2s ease-in-out infinite;
-}
-.leader-rank-tag {
-  position: absolute; bottom: -4px; right: -4px;
-  background: var(--void-950); border: 1px solid rgba(251,191,36,.5);
-  border-radius: 999px; padding: 1px 6px;
-  font-family: var(--font-mono); font-size: .65rem; color: var(--gold); font-weight: 700;
-}
-.leader-info { flex: 1; min-width: 0; text-align: left; }
-.leader-tier { display: flex; align-items: center; gap: .4rem; margin-bottom: .2rem; }
-.leader-tier-name { font-family: var(--font-mono); font-size: .7rem; color: #64748b; letter-spacing: .2em; text-transform: uppercase; }
-.leader-name {
-  font-family: var(--font-display); font-weight: 700;
-  font-size: clamp(1.2rem, 4vw, 1.8rem);
-  color: #fff;
-  text-shadow: 0 0 20px rgba(251,191,36,.5);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.leader-meta { display: flex; align-items: center; gap: 1rem; margin-top: .4rem; flex-wrap: wrap; }
-.leader-elo {
-  font-family: var(--font-display); font-weight: 700; font-size: 1.3rem;
-  color: var(--gold); text-shadow: 0 0 12px rgba(251,191,36,.6);
-}
-.leader-wl { font-family: var(--font-mono); font-size: .8rem; color: #64748b; }
-.leader-crown { font-size: 3rem; animation: float 6s ease-in-out infinite; flex-shrink: 0; display: none; }
-.leader-bar-wrap { margin-top: 1rem; }
-.leader-bar-label {
-  display: flex; justify-content: space-between;
-  font-family: var(--font-mono); font-size: .65rem; color: #475569;
-  margin-bottom: .4rem;
-}
-.leader-bar-bg { height: 5px; background: var(--void-800); border-radius: 999px; overflow: hidden; }
-.leader-bar-fill {
-  height: 100%; border-radius: 999px;
-  background: linear-gradient(90deg, var(--cosmic-dark), var(--gold));
-  width: 0; transition: width 1.2s cubic-bezier(.4,0,.2,1);
-}
-
-/* ─── DIVIDER ──────────────────────────────────────────────── */
-.divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(139,92,246,.5), rgba(56,189,248,.5), transparent);
-  margin: 0 1.25rem;
-}
-
-/* ─── LEADERBOARD SECTION ──────────────────────────────────── */
-#leaderboard { padding: 2.5rem 1.25rem 4rem; }
-
-.lb-header {
-  display: flex; flex-wrap: wrap; align-items: flex-end;
-  justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem;
-}
-.lb-title-group h2 {
-  font-family: var(--font-display); font-weight: 700;
-  font-size: 1.4rem; letter-spacing: .1em;
-}
-.lb-title-group h2 span { color: var(--cosmic-light); }
-.lb-subtitle { font-family: var(--font-mono); font-size: .65rem; color: #475569; letter-spacing: .2em; margin-top: .25rem; }
-
-/* Search */
-.search-wrap { position: relative; }
-.search-wrap svg { position: absolute; left: .75rem; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: #475569; }
-#search-input {
-  padding: .6rem 2.5rem .6rem 2.25rem;
-  background: rgba(14,8,32,.7); border: 1px solid rgba(139,92,246,.2);
-  border-radius: 12px; color: #fff; font-family: var(--font-body); font-size: .9rem;
-  outline: none; transition: border-color .2s, box-shadow .2s; width: 220px;
-}
-#search-input::placeholder { color: #334155; }
-#search-input:focus { border-color: rgba(139,92,246,.5); box-shadow: 0 0 0 2px rgba(139,92,246,.15); }
-.search-clear {
-  position: absolute; right: .6rem; top: 50%; transform: translateY(-50%);
-  background: none; border: none; color: #475569; cursor: pointer; font-size: .85rem;
-  display: none;
-}
-
-/* Table wrapper */
-.table-wrap {
-  background: rgba(14,8,32,.8); backdrop-filter: blur(14px);
-  border: 1px solid rgba(139,92,246,.14); border-radius: 18px; overflow: hidden;
-  box-shadow: 0 0 30px rgba(139,92,246,.08), inset 0 0 30px rgba(139,92,246,.02);
-}
-
-table { width: 100%; border-collapse: collapse; }
-
-thead tr { border-bottom: 1px solid rgba(139,92,246,.18); }
-thead th {
-  padding: .75rem 1rem; text-align: left;
+.sb-conn-status {
+  display: flex; align-items: center; gap: .5rem;
   font-family: var(--font-mono); font-size: .65rem;
-  color: #475569; letter-spacing: .2em; text-transform: uppercase;
-  white-space: nowrap;
 }
-thead th.sortable { cursor: pointer; user-select: none; transition: color .2s; }
-thead th.sortable:hover { color: var(--cosmic-light); }
-thead th.sort-active { color: var(--cosmic-light); }
+.sb-conn-dot { width: 7px; height: 7px; border-radius: 50%; background: #334155; flex-shrink: 0; }
+.sb-conn-dot.connected { background: var(--emerald); animation: livePulse 1.5s ease-in-out infinite; }
+.sb-conn-text { color: #334155; }
 
-tbody tr {
-  border-bottom: 1px solid rgba(139,92,246,.07);
-  transition: background .2s, transform .15s;
-  animation: fadeUp .4s ease-out both;
-  cursor: default;
-}
-tbody tr:last-child { border-bottom: none; }
-tbody tr:hover { background: rgba(139,92,246,.07); transform: translateX(2px); }
-
-td { padding: .85rem 1rem; vertical-align: middle; }
-
-/* Rank cell */
-.rank-cell { width: 60px; }
-.rank-medal { font-size: 1.3rem; }
-.rank-num { font-family: var(--font-mono); font-size: .85rem; color: #475569; }
-
-/* Player cell */
-.player-cell { display: flex; align-items: center; gap: .75rem; }
-.player-avatar {
-  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-display); font-size: .85rem; font-weight: 700;
-}
-.player-name { font-family: var(--font-body); font-weight: 600; color: #e2e8f0; font-size: 1rem; line-height: 1.2; }
-.player-sub { font-family: var(--font-mono); font-size: .7rem; color: #475569; margin-top: .1rem; display: none; }
-
-/* ELO cell */
-.elo-wrap { display: flex; flex-direction: column; gap: .3rem; }
-.elo-value { font-family: var(--font-display); font-weight: 700; font-size: .95rem; }
-.elo-bar-bg { width: 70px; height: 3px; background: var(--void-800); border-radius: 999px; overflow: hidden; }
-.elo-bar-fill { height: 100%; border-radius: 999px; transition: width 1s ease-out; }
-
-/* Win rate cell */
-.wr-badge {
-  width: 48px; height: 34px; border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-mono); font-size: .75rem; font-weight: 700;
+/* ─── MAIN ───────────────────────────────────────────── */
+#main {
+  margin-left: var(--sidebar-w);
+  flex: 1; display: flex; flex-direction: column; min-height: 100vh;
 }
 
-/* W/L cell */
-.wl-cell { font-family: var(--font-mono); font-size: .85rem; white-space: nowrap; }
-.wins-text { color: #10b981; }
-.loss-text { color: #ef4444; }
-.sep-text { color: #334155; margin: 0 3px; }
-
-/* Tier badge */
-.tier-badge {
-  display: inline-flex; align-items: center; gap: .3rem;
-  padding: .25rem .6rem; border-radius: 999px;
-  font-family: var(--font-body); font-size: .75rem; font-weight: 600; letter-spacing: .05em;
-  white-space: nowrap;
-}
-
-/* Skeleton */
-.sk { border-radius: 6px; display: inline-block; }
-.sk-anim {
-  background: linear-gradient(90deg, rgba(139,92,246,.06) 25%, rgba(139,92,246,.14) 50%, rgba(139,92,246,.06) 75%);
-  background-size: 200% 100%;
-  animation: skeleton 1.5s linear infinite;
-}
-
-/* Pagination */
-.pagination {
+/* ─── TOPBAR ─────────────────────────────────────────── */
+#topbar {
+  height: 56px; padding: 0 1.5rem;
+  border-bottom: 1px solid rgba(139,92,246,.1);
+  background: rgba(7,4,15,.7); backdrop-filter: blur(12px);
   display: flex; align-items: center; justify-content: space-between;
-  padding: .75rem 1rem; border-top: 1px solid rgba(139,92,246,.12);
-  flex-wrap: wrap; gap: .5rem;
+  position: sticky; top: 0; z-index: 40;
 }
-.pg-info { font-family: var(--font-mono); font-size: .7rem; color: #475569; }
-.pg-buttons { display: flex; gap: .35rem; }
-.pg-btn {
-  padding: .35rem .65rem; border-radius: 8px;
-  border: 1px solid rgba(139,92,246,.2); background: transparent;
-  color: #94a3b8; font-family: var(--font-mono); font-size: .72rem;
-  cursor: pointer; transition: all .18s;
+.topbar-title { font-family: var(--font-display); font-size: .85rem; font-weight: 700; letter-spacing: .1em; color: #fff; }
+.topbar-right { display: flex; align-items: center; gap: 1rem; }
+.topbar-time { font-family: var(--font-mono); font-size: .7rem; color: #334155; }
+.btn-cfg {
+  display: flex; align-items: center; gap: .4rem;
+  padding: .4rem .85rem; border-radius: 8px;
+  border: 1px solid rgba(139,92,246,.3); background: rgba(139,92,246,.08);
+  color: var(--cosmic-light); font-family: var(--font-mono); font-size: .7rem;
+  cursor: pointer; transition: all .18s; white-space: nowrap;
 }
-.pg-btn:hover:not(:disabled) { color: #fff; border-color: rgba(139,92,246,.45); }
+.btn-cfg:hover { border-color: var(--cosmic); background: rgba(139,92,246,.15); }
+
+/* ─── PAGE CONTENT ───────────────────────────────────── */
+#page { flex: 1; padding: 1.5rem; }
+.panel { display: none; animation: fadeUp .3s ease-out; }
+.panel.active { display: block; }
+
+/* ─── CARDS / WIDGETS ─────────────────────────────────── */
+.card {
+  background: rgba(14,8,32,.8); backdrop-filter: blur(14px);
+  border: 1px solid rgba(139,92,246,.14); border-radius: 16px;
+  overflow: hidden;
+}
+.card-header {
+  padding: .9rem 1.25rem;
+  border-bottom: 1px solid rgba(139,92,246,.1);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-title { font-family: var(--font-display); font-size: .75rem; font-weight: 700; letter-spacing: .12em; color: #fff; }
+.card-subtitle { font-family: var(--font-mono); font-size: .62rem; color: #334155; letter-spacing: .15em; margin-top: .15rem; }
+.card-body { padding: 1.25rem; }
+
+/* Grid layouts */
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.grid-main { display: grid; grid-template-columns: 1fr 340px; gap: 1rem; }
+
+/* ─── STAT TILES ─────────────────────────────────────── */
+.stat-tile {
+  background: rgba(14,8,32,.8); border: 1px solid rgba(139,92,246,.14);
+  border-radius: 14px; padding: 1.1rem 1.25rem;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  transition: border-color .2s, box-shadow .2s;
+}
+.stat-tile:hover { border-color: rgba(139,92,246,.3); box-shadow: 0 0 20px rgba(139,92,246,.08); }
+.stat-tile-left {}
+.stat-tile-label { font-family: var(--font-mono); font-size: .62rem; color: #475569; letter-spacing: .2em; text-transform: uppercase; }
+.stat-tile-value { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; color: #fff; margin-top: .2rem; line-height: 1; }
+.stat-tile-sub { font-family: var(--font-mono); font-size: .65rem; color: #334155; margin-top: .3rem; }
+.stat-tile-icon { font-size: 1.5rem; opacity: .7; }
+
+/* ─── TABLE ──────────────────────────────────────────── */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table thead tr { border-bottom: 1px solid rgba(139,92,246,.15); }
+.data-table thead th {
+  padding: .65rem 1rem; text-align: left;
+  font-family: var(--font-mono); font-size: .62rem; color: #475569;
+  letter-spacing: .2em; text-transform: uppercase; white-space: nowrap;
+}
+.data-table thead th.sortable { cursor: pointer; transition: color .2s; }
+.data-table thead th.sortable:hover { color: var(--cosmic-light); }
+.data-table thead th.sort-active { color: var(--cosmic-light); }
+.data-table tbody tr {
+  border-bottom: 1px solid rgba(139,92,246,.07);
+  transition: background .18s; animation: fadeUp .3s ease-out both;
+}
+.data-table tbody tr:last-child { border-bottom: none; }
+.data-table tbody tr:hover { background: rgba(139,92,246,.06); }
+.data-table td { padding: .75rem 1rem; vertical-align: middle; }
+
+/* ─── PLAYER TABLE CELLS ─────────────────────────────── */
+.p-cell { display: flex; align-items: center; gap: .65rem; }
+.p-avatar {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: .75rem; font-weight: 700;
+}
+.p-name { font-weight: 600; font-size: .95rem; color: #e2e8f0; }
+.p-tier-sub { font-family: var(--font-mono); font-size: .65rem; color: #475569; margin-top: .05rem; }
+.elo-val { font-family: var(--font-display); font-weight: 700; font-size: .9rem; }
+.wl-wins { color: var(--emerald); font-family: var(--font-mono); font-size: .82rem; }
+.wl-loss { color: var(--red); font-family: var(--font-mono); font-size: .82rem; }
+.wl-sep { color: #334155; margin: 0 3px; }
+.tier-pill {
+  display: inline-flex; align-items: center; gap: .25rem;
+  padding: .2rem .55rem; border-radius: 999px;
+  font-size: .72rem; font-weight: 600; white-space: nowrap;
+}
+.wr-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 28px; border-radius: 7px;
+  font-family: var(--font-mono); font-size: .72rem; font-weight: 700;
+}
+.rank-num { font-family: var(--font-mono); font-size: .8rem; color: #475569; }
+.rank-medal { font-size: 1.1rem; }
+
+/* ─── MATCH HISTORY ──────────────────────────────────── */
+.match-row { display: flex; align-items: center; gap: .85rem; padding: .8rem 1.25rem; border-bottom: 1px solid rgba(139,92,246,.07); transition: background .18s; }
+.match-row:last-child { border-bottom: none; }
+.match-row:hover { background: rgba(139,92,246,.05); }
+.match-result-badge {
+  width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+}
+.match-result-badge.win { background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.25); }
+.match-result-badge.loss { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.2); }
+.match-result-badge.draw { background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.2); }
+.match-players { flex: 1; min-width: 0; }
+.match-vs { font-family: var(--font-body); font-weight: 600; font-size: .95rem; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.match-meta { font-family: var(--font-mono); font-size: .65rem; color: #475569; margin-top: .2rem; }
+.match-elo-change { font-family: var(--font-display); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.match-elo-change.pos { color: var(--emerald); }
+.match-elo-change.neg { color: var(--red); }
+
+/* ─── ADMIN CONTROLS ─────────────────────────────────── */
+.ctrl-group { margin-bottom: 1.5rem; }
+.ctrl-label { font-family: var(--font-mono); font-size: .65rem; color: #64748b; letter-spacing: .15em; text-transform: uppercase; display: block; margin-bottom: .5rem; }
+.ctrl-input {
+  width: 100%; padding: .6rem .9rem;
+  background: rgba(7,4,15,.8); border: 1px solid rgba(139,92,246,.2);
+  border-radius: 10px; color: #fff; font-family: var(--font-mono); font-size: .82rem;
+  outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.ctrl-input:focus { border-color: var(--cosmic); box-shadow: 0 0 0 2px rgba(139,92,246,.15); }
+.ctrl-input::placeholder { color: #1e293b; }
+.ctrl-select {
+  width: 100%; padding: .6rem .9rem;
+  background: rgba(7,4,15,.8); border: 1px solid rgba(139,92,246,.2);
+  border-radius: 10px; color: #e2e8f0; font-family: var(--font-mono); font-size: .82rem;
+  outline: none; cursor: pointer; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23475569'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right .75rem center; background-size: 14px;
+}
+.ctrl-select:focus { border-color: var(--cosmic); box-shadow: 0 0 0 2px rgba(139,92,246,.15); }
+
+.btn { padding: .6rem 1.2rem; border-radius: 10px; border: none; font-family: var(--font-display); font-size: .72rem; font-weight: 700; letter-spacing: .08em; cursor: pointer; transition: all .18s; }
+.btn-primary { background: linear-gradient(135deg, var(--cosmic-dark), var(--cosmic)); color: #fff; box-shadow: 0 0 16px rgba(139,92,246,.3); }
+.btn-primary:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 0 24px rgba(139,92,246,.4); }
+.btn-danger { background: rgba(239,68,68,.12); color: var(--red); border: 1px solid rgba(239,68,68,.25); }
+.btn-danger:hover { background: rgba(239,68,68,.2); border-color: rgba(239,68,68,.45); }
+.btn-success { background: rgba(16,185,129,.12); color: var(--emerald); border: 1px solid rgba(16,185,129,.25); }
+.btn-success:hover { background: rgba(16,185,129,.2); border-color: rgba(16,185,129,.45); }
+.btn-ghost { background: transparent; color: #64748b; border: 1px solid rgba(139,92,246,.2); }
+.btn-ghost:hover { color: var(--cosmic-light); border-color: var(--cosmic); }
+.btn-sm { padding: .38rem .75rem; font-size: .65rem; border-radius: 8px; }
+.btn-full { width: 100%; display: block; text-align: center; }
+
+/* ─── TOAST ──────────────────────────────────────────── */
+#toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999; display: flex; flex-direction: column; gap: .5rem; }
+.toast {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .75rem 1.1rem; border-radius: 12px;
+  background: rgba(14,8,32,.95); backdrop-filter: blur(14px);
+  border: 1px solid rgba(139,92,246,.2);
+  font-family: var(--font-body); font-size: .9rem; color: #e2e8f0;
+  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  animation: toastIn .3s ease-out;
+  max-width: 300px;
+}
+.toast.success { border-color: rgba(16,185,129,.35); }
+.toast.error   { border-color: rgba(239,68,68,.35); }
+.toast.info    { border-color: rgba(56,189,248,.35); }
+
+/* ─── SEARCH ─────────────────────────────────────────── */
+.search-bar { position: relative; }
+.search-bar svg { position: absolute; left: .75rem; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: #475569; pointer-events: none; }
+.search-bar input {
+  padding: .55rem 2rem .55rem 2.1rem; width: 220px;
+  background: rgba(7,4,15,.7); border: 1px solid rgba(139,92,246,.18);
+  border-radius: 10px; color: #fff; font-family: var(--font-body); font-size: .88rem;
+  outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.search-bar input:focus { border-color: rgba(139,92,246,.45); box-shadow: 0 0 0 2px rgba(139,92,246,.12); }
+.search-bar input::placeholder { color: #1e293b; }
+.search-clear { position: absolute; right: .55rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: #475569; cursor: pointer; font-size: .8rem; display: none; }
+
+/* ─── PAGINATION ─────────────────────────────────────── */
+.pager { display: flex; align-items: center; justify-content: space-between; padding: .65rem 1.25rem; border-top: 1px solid rgba(139,92,246,.1); flex-wrap: wrap; gap: .5rem; }
+.pager-info { font-family: var(--font-mono); font-size: .65rem; color: #475569; }
+.pager-btns { display: flex; gap: .3rem; }
+.pg-btn { padding: .3rem .6rem; border-radius: 7px; border: 1px solid rgba(139,92,246,.18); background: transparent; color: #64748b; font-family: var(--font-mono); font-size: .68rem; cursor: pointer; transition: all .18s; }
+.pg-btn:hover:not(:disabled) { color: #fff; border-color: rgba(139,92,246,.4); }
 .pg-btn.active { background: var(--cosmic-dark); color: #fff; border-color: var(--cosmic); }
 .pg-btn:disabled { opacity: .3; cursor: not-allowed; }
 
-/* No results */
-.no-results { padding: 3.5rem 1rem; text-align: center; }
-.no-results-icon { font-size: 2.5rem; margin-bottom: .75rem; display: block; }
-.no-results-text { font-family: var(--font-body); color: #475569; font-size: 1rem; }
+/* ─── SKELETON ───────────────────────────────────────── */
+.sk { border-radius: 6px; display: inline-block; }
+.sk-anim { background: linear-gradient(90deg, rgba(139,92,246,.05) 25%, rgba(139,92,246,.12) 50%, rgba(139,92,246,.05) 75%); background-size: 200% 100%; animation: skeleton 1.5s linear infinite; }
 
-/* Live indicator */
-.live-indicator {
-  display: flex; align-items: center; justify-content: center; gap: .5rem;
-  margin-top: 1rem;
-}
-.live-indicator span { font-family: var(--font-mono); font-size: .65rem; color: #334155; letter-spacing: .15em; }
+/* ─── DIVIDER ────────────────────────────────────────── */
+.section-gap { margin-bottom: 1rem; }
 
-/* ─── FOOTER ───────────────────────────────────────────────── */
-footer {
-  border-top: 1px solid rgba(139,92,246,.1);
-  padding: 1.75rem 1.25rem; margin-top: auto;
-}
-.footer-inner {
-  max-width: 1200px; margin: 0 auto;
-  display: flex; flex-wrap: wrap; align-items: center;
-  justify-content: space-between; gap: .75rem;
-}
-.footer-logo { display: flex; align-items: center; gap: .5rem; }
-.footer-logo span { font-family: var(--font-display); font-size: .8rem; color: #334155; letter-spacing: .15em; }
-.footer-copy { font-family: var(--font-mono); font-size: .65rem; color: #1e293b; text-align: center; }
-.footer-status { display: flex; align-items: center; gap: .4rem; }
-.footer-status span { font-family: var(--font-mono); font-size: .65rem; color: #334155; }
-
-/* ─── CONFIG MODAL ─────────────────────────────────────────── */
+/* ─── CONFIG MODAL ───────────────────────────────────── */
 #config-overlay {
-  position: fixed; inset: 0; background: rgba(3,2,10,.9); backdrop-filter: blur(8px);
-  z-index: 999; display: flex; align-items: center; justify-content: center; padding: 1rem;
+  position: fixed; inset: 0; background: rgba(3,2,10,.92); backdrop-filter: blur(10px);
+  z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem;
 }
 #config-modal {
-  background: var(--void-800); border: 1px solid rgba(139,92,246,.35); border-radius: 20px;
-  padding: 2rem; max-width: 500px; width: 100%;
-  box-shadow: 0 0 60px rgba(139,92,246,.2);
-  animation: fadeUp .4s ease-out;
+  background: var(--void-800); border: 1px solid rgba(139,92,246,.35);
+  border-radius: 20px; padding: 2rem; max-width: 500px; width: 100%;
+  box-shadow: 0 0 60px rgba(139,92,246,.2); animation: fadeUp .4s ease-out;
 }
-.cfg-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: .35rem; }
-.cfg-sub { font-family: var(--font-body); font-size: .9rem; color: #64748b; margin-bottom: 1.5rem; }
-.cfg-label { font-family: var(--font-mono); font-size: .68rem; color: #64748b; letter-spacing: .15em; text-transform: uppercase; display: block; margin-bottom: .4rem; margin-top: 1rem; }
-.cfg-input {
-  width: 100%; padding: .65rem .9rem;
-  background: rgba(7,4,15,.8); border: 1px solid rgba(139,92,246,.25); border-radius: 10px;
-  color: #fff; font-family: var(--font-mono); font-size: .85rem;
-  outline: none; transition: border-color .2s;
-}
+.cfg-title { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: .3rem; }
+.cfg-sub { font-size: .88rem; color: #64748b; margin-bottom: 1.5rem; line-height: 1.5; }
+.cfg-label { font-family: var(--font-mono); font-size: .65rem; color: #64748b; letter-spacing: .15em; text-transform: uppercase; display: block; margin-bottom: .4rem; margin-top: 1rem; }
+.cfg-input { width: 100%; padding: .65rem .9rem; background: rgba(7,4,15,.8); border: 1px solid rgba(139,92,246,.25); border-radius: 10px; color: #fff; font-family: var(--font-mono); font-size: .82rem; outline: none; transition: border-color .2s; }
 .cfg-input:focus { border-color: var(--cosmic); }
-.cfg-btn {
-  width: 100%; margin-top: 1.5rem; padding: .8rem;
-  background: linear-gradient(135deg, var(--cosmic-dark), var(--cosmic));
-  border: none; border-radius: 12px; color: #fff;
-  font-family: var(--font-display); font-size: .85rem; font-weight: 700; letter-spacing: .1em;
-  cursor: pointer; transition: opacity .2s, transform .15s;
-}
-.cfg-btn:hover { opacity: .9; transform: translateY(-1px); }
-.cfg-hint { font-family: var(--font-mono); font-size: .65rem; color: #334155; margin-top: .75rem; text-align: center; line-height: 1.6; }
-.cfg-hint a { color: var(--cosmic-light); }
+.cfg-btn { width: 100%; margin-top: 1.5rem; padding: .8rem; background: linear-gradient(135deg, var(--cosmic-dark), var(--cosmic)); border: none; border-radius: 12px; color: #fff; font-family: var(--font-display); font-size: .82rem; font-weight: 700; letter-spacing: .1em; cursor: pointer; transition: opacity .2s; }
+.cfg-btn:hover { opacity: .9; }
+.cfg-hint { font-family: var(--font-mono); font-size: .62rem; color: #334155; margin-top: .75rem; text-align: center; line-height: 1.7; }
+.cfg-hint code { color: var(--cosmic-light); }
 
-/* ─── ANIMATIONS ───────────────────────────────────────────── */
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position:  200% 0; }
+/* ─── CONFIRM MODAL ──────────────────────────────────── */
+#confirm-overlay {
+  position: fixed; inset: 0; background: rgba(3,2,10,.88); backdrop-filter: blur(8px);
+  z-index: 300; display: none; align-items: center; justify-content: center; padding: 1rem;
 }
-@keyframes livePulse {
-  0%, 100% { opacity: 1;   transform: scale(1);   }
-  50%       { opacity: .35; transform: scale(.75); }
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0);    }
-  50%       { transform: translateY(-10px); }
-}
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0);    }
-}
-@keyframes skeleton {
-  0%   { background-position: -200% 0; }
-  100% { background-position:  200% 0; }
-}
-@keyframes rankPulse1 {
-  0%, 100% { box-shadow: 0 0 18px rgba(251,191,36,.5); }
-  50%       { box-shadow: 0 0 40px rgba(251,191,36,.9), 0 0 80px rgba(251,191,36,.3); }
-}
+#confirm-overlay.open { display: flex; }
+#confirm-modal { background: var(--void-800); border: 1px solid rgba(239,68,68,.35); border-radius: 20px; padding: 1.75rem; max-width: 380px; width: 100%; box-shadow: 0 0 40px rgba(239,68,68,.15); animation: fadeUp .3s ease-out; }
+.confirm-title { font-family: var(--font-display); font-size: .95rem; color: #fff; margin-bottom: .5rem; }
+.confirm-msg { font-size: .9rem; color: #64748b; line-height: 1.5; margin-bottom: 1.5rem; }
+.confirm-btns { display: flex; gap: .75rem; }
 
-/* ─── RESPONSIVE ───────────────────────────────────────────── */
-@media (min-width: 640px) {
-  .leader-crown { display: block; }
-  .player-sub { display: block; }
+/* ─── ACTIVITY FEED ──────────────────────────────────── */
+.feed-item { display: flex; align-items: flex-start; gap: .7rem; padding: .75rem 0; border-bottom: 1px solid rgba(139,92,246,.06); }
+.feed-item:last-child { border-bottom: none; }
+.feed-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cosmic); margin-top: .3rem; flex-shrink: 0; box-shadow: 0 0 8px var(--cosmic); }
+.feed-dot.green { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+.feed-dot.red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+.feed-dot.gold { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.feed-text { font-size: .88rem; color: #94a3b8; line-height: 1.4; }
+.feed-time { font-family: var(--font-mono); font-size: .62rem; color: #334155; margin-top: .15rem; }
+
+/* ─── RANK TIERS DISPLAY ─────────────────────────────── */
+.tier-row { display: flex; align-items: center; gap: .75rem; padding: .6rem .85rem; border-radius: 10px; border: 1px solid transparent; margin-bottom: .4rem; transition: all .2s; }
+.tier-row:hover { background: rgba(139,92,246,.06); }
+
+/* ─── DANGER ZONE ────────────────────────────────────── */
+.danger-zone { border: 1px solid rgba(239,68,68,.2); border-radius: 14px; padding: 1.25rem; }
+.danger-zone-title { font-family: var(--font-display); font-size: .72rem; color: var(--red); letter-spacing: .15em; margin-bottom: 1rem; }
+.danger-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid rgba(239,68,68,.1); }
+.danger-item:last-child { border-bottom: none; padding-bottom: 0; }
+.danger-item-info {}
+.danger-item-label { font-weight: 600; font-size: .92rem; color: #e2e8f0; }
+.danger-item-desc { font-family: var(--font-mono); font-size: .65rem; color: #475569; margin-top: .15rem; }
+
+/* ─── EMPTY STATE ────────────────────────────────────── */
+.empty-state { text-align: center; padding: 3rem 1rem; }
+.empty-icon { font-size: 2.5rem; margin-bottom: .75rem; display: block; }
+.empty-text { font-family: var(--font-mono); font-size: .8rem; color: #334155; }
+
+/* ─── ANIMATIONS ─────────────────────────────────────── */
+@keyframes livePulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.35;transform:scale(.75)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+@keyframes skeleton { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+@keyframes toastIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes toastOut { to{opacity:0;transform:translateY(8px)} }
+@keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+
+/* ─── RESPONSIVE ─────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-main { grid-template-columns: 1fr; }
 }
-@media (max-width: 639px) {
-  .col-elo    { display: none; }
-  .col-wl     { display: none; }
-  .col-tier   { display: none; }
-  #search-input { width: 100%; }
-  .search-wrap { width: 100%; }
-  .lb-header { align-items: flex-start; }
+@media (max-width: 768px) {
+  :root { --sidebar-w: 0px; }
+  #sidebar { transform: translateX(-240px); width: 240px; }
+  #sidebar.open { transform: translateX(0); }
+  #main { margin-left: 0; }
+  .grid-4 { grid-template-columns: repeat(2,1fr); }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+  #hamburger { display: flex !important; }
 }
-@media (max-width: 767px) {
-  .col-tier  { display: none; }
-  .nav-links { display: none; }
-}
-@media (max-width: 1023px) {
-  .col-tier { display: none; }
-}
+#hamburger { display: none; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(139,92,246,.2); background: none; color: #94a3b8; cursor: pointer; font-size: 1.1rem; }
 </style>
 </head>
 <body>
 
-<!-- BG layers -->
 <div id="bg-stars"></div>
-<div id="bg-nebula"></div>
 <div id="bg-grid"></div>
-<div id="scanline"></div>
 
-<!-- Config modal (shown on first load if no credentials saved) -->
+<!-- ─── CONFIG MODAL ────────────────────────────────── -->
 <div id="config-overlay">
   <div id="config-modal">
     <div class="cfg-title">⚙️ Connect to Supabase</div>
-    <p class="cfg-sub">Enter your Supabase credentials to load the leaderboard. These are saved locally in your browser.</p>
-
+    <p class="cfg-sub">Enter your Supabase credentials to power the dashboard. Saved locally in your browser.</p>
     <label class="cfg-label">Supabase Project URL</label>
     <input class="cfg-input" id="cfg-url" type="text" placeholder="https://xxxxxxxxxxxx.supabase.co" />
-
     <label class="cfg-label">Supabase Anon Key</label>
-    <input class="cfg-input" id="cfg-key" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6Ikp..." />
-
-    <button class="cfg-btn" onclick="saveConfig()">CONNECT →</button>
+    <input class="cfg-input" id="cfg-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6Ikp..." />
+    <button class="cfg-btn" onclick="saveConfig()">CONNECT TO DATABASE →</button>
     <p class="cfg-hint">
-      Find these in your Supabase project →&nbsp;<strong>Settings → API</strong><br/>
-      Your table must be named <code style="color:var(--cosmic-light)">bot_users</code> with columns:
-      <code style="color:var(--cosmic-light)">username, elo, wins, losses</code>
+      Found in your Supabase project → <strong>Settings → API</strong><br/>
+      Tables needed: <code>duck_commands</code> (players), <code>match_history</code>, <code>settings</code>, <code>pending_challenges</code>
     </p>
   </div>
 </div>
 
-<!-- Main app -->
-<div id="app">
-
-  <!-- NAVBAR -->
-  <nav id="navbar">
-    <div class="nav-inner">
-      <a class="nav-logo" href="#">
-        <div class="nav-logo-icon">
-          🏆
-          <div class="nav-logo-dot"></div>
-        </div>
-        <div class="nav-wordmark">
-          <span>COSMIC</span><span>RANKINGS</span>
-        </div>
-      </a>
-      <div class="nav-links">
-        <a href="#leaderboard">Leaderboard</a>
-        <a href="#" onclick="openConfig(); return false;">Settings</a>
-      </div>
-      <div class="live-badge">
-        <div class="live-dot"></div>
-        <span class="live-text">LIVE</span>
-      </div>
+<!-- ─── CONFIRM MODAL ────────────────────────────────── -->
+<div id="confirm-overlay">
+  <div id="confirm-modal">
+    <div class="confirm-title" id="confirm-title">Are you sure?</div>
+    <p class="confirm-msg" id="confirm-msg">This action cannot be undone.</p>
+    <div class="confirm-btns">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" style="flex:1" id="confirm-ok-btn">Confirm</button>
     </div>
-  </nav>
-
-  <!-- HERO -->
-  <section id="hero">
-    <div class="hero-glow"></div>
-
-    <span class="hero-eyebrow">⚡ Season 1 · ELO Rating System</span>
-    <h1 class="hero-title">
-      THE <span class="shimmer-text">COSMIC</span><br/>
-      <span class="shimmer-text">RANKINGS</span>
-    </h1>
-    <p class="hero-sub">Real-time competitive ELO leaderboard. Every match counts.</p>
-
-    <!-- Stats bar -->
-    <div class="stats-bar">
-      <div class="stat-card" style="animation-delay:.05s">
-        <span class="stat-icon">👥</span>
-        <span class="stat-value" id="stat-players">—</span>
-        <span class="stat-label">Players</span>
-      </div>
-      <div class="stat-card" style="animation-delay:.15s">
-        <span class="stat-icon">⚔️</span>
-        <span class="stat-value" id="stat-matches">—</span>
-        <span class="stat-label">Matches</span>
-      </div>
-      <div class="stat-card" style="animation-delay:.25s">
-        <span class="stat-icon">📊</span>
-        <span class="stat-value" id="stat-avgelo">—</span>
-        <span class="stat-label">Avg ELO</span>
-      </div>
-    </div>
-
-    <!-- Leader card -->
-    <div id="leader-card-wrap">
-      <div class="leader-glow"></div>
-      <div id="leader-card">
-        <!-- filled by JS -->
-        <div style="display:flex;justify-content:center;padding:1rem 0">
-          <div class="sk sk-anim" style="width:200px;height:32px;"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-  <!-- LEADERBOARD -->
-  <section id="leaderboard">
-    <div class="container">
-      <div class="lb-header">
-        <div class="lb-title-group">
-          <h2>PLAYER <span>RANKINGS</span></h2>
-          <div class="lb-subtitle" id="lb-subtitle">LOADING...</div>
-        </div>
-        <div class="search-wrap">
-          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-          </svg>
-          <input id="search-input" type="text" placeholder="Search player..." oninput="onSearch(this.value)" />
-          <button class="search-clear" id="search-clear" onclick="clearSearch()">✕</button>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table id="lb-table">
-          <thead>
-            <tr>
-              <th style="width:60px">#</th>
-              <th>Player</th>
-              <th class="col-elo sortable sort-active" onclick="setSort('elo')" id="th-elo">ELO ↓</th>
-              <th class="sortable" onclick="setSort('winrate')" id="th-winrate">Win Rate</th>
-              <th class="col-wl sortable" onclick="setSort('wins')" id="th-wins">W / L</th>
-              <th class="col-tier">Tier</th>
-            </tr>
-          </thead>
-          <tbody id="lb-body">
-            <!-- skeleton rows -->
-          </tbody>
-        </table>
-        <div class="pagination" id="pagination" style="display:none"></div>
-      </div>
-
-      <div class="live-indicator">
-        <div class="live-dot"></div>
-        <span>LIVE · Updates in real-time via Supabase Realtime</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer>
-    <div class="footer-inner">
-      <div class="footer-logo">
-        <span>🏆</span>
-        <span>COSMIC RANKINGS</span>
-      </div>
-      <div class="footer-copy">Powered by Supabase Realtime · ELO Rating System</div>
-      <div class="footer-status">
-        <div class="live-dot"></div>
-        <span>All systems live</span>
-      </div>
-    </div>
-  </footer>
+  </div>
 </div>
 
+<!-- ─── TOAST ─────────────────────────────────────────── -->
+<div id="toast-container"></div>
+
+<!-- ─── SHELL ─────────────────────────────────────────── -->
+<div id="shell">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">
+        🏆
+        <div class="sb-live-dot" id="sb-live-dot"></div>
+      </div>
+      <div class="sb-wordmark">
+        <span>COSMIC</span>
+        <span>CONTROL PANEL</span>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section-label">Overview</div>
+      <div class="sb-item active" onclick="nav('overview')" id="nav-overview">
+        <span class="sb-icon">📊</span> Dashboard
+      </div>
+      <div class="sb-item" onclick="nav('leaderboard')" id="nav-leaderboard">
+        <span class="sb-icon">🏆</span> Leaderboard
+        <span class="sb-badge" id="sb-player-count">—</span>
+      </div>
+      <div class="sb-item" onclick="nav('matches')" id="nav-matches">
+        <span class="sb-icon">⚔️</span> Match History
+      </div>
+
+      <div class="sb-section-label">Management</div>
+      <div class="sb-item" onclick="nav('players')" id="nav-players">
+        <span class="sb-icon">👤</span> Players
+      </div>
+      <div class="sb-item" onclick="nav('admin')" id="nav-admin">
+        <span class="sb-icon">🛡️</span> Admin Controls
+      </div>
+
+      <div class="sb-section-label">System</div>
+      <div class="sb-item" onclick="nav('settings')" id="nav-settings">
+        <span class="sb-icon">⚙️</span> Settings
+      </div>
+      <div class="sb-item" onclick="openConfig()">
+        <span class="sb-icon">🔑</span> Credentials
+      </div>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-conn-status">
+        <div class="sb-conn-dot" id="sb-conn-dot"></div>
+        <span class="sb-conn-text" id="sb-conn-text">Not connected</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div id="main">
+    <!-- TOPBAR -->
+    <div id="topbar">
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <button id="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <span class="topbar-title" id="topbar-title">DASHBOARD</span>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-time" id="topbar-clock"></span>
+        <button class="btn-cfg" onclick="refreshAll()">↺ Refresh</button>
+        <button class="btn-cfg" onclick="openConfig()">⚙ Config</button>
+      </div>
+    </div>
+
+    <!-- PAGE CONTENT -->
+    <div id="page">
+
+      <!-- ══════════════ OVERVIEW ══════════════ -->
+      <div class="panel active" id="panel-overview">
+        <div class="grid-4 section-gap">
+          <div class="stat-tile" id="tile-players">
+            <div class="stat-tile-left">
+              <div class="stat-tile-label">Total Players</div>
+              <div class="stat-tile-value" id="ov-players">—</div>
+              <div class="stat-tile-sub" id="ov-players-sub">Loading...</div>
+            </div>
+            <div class="stat-tile-icon">👥</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-left">
+              <div class="stat-tile-label">Matches Played</div>
+              <div class="stat-tile-value" id="ov-matches">—</div>
+              <div class="stat-tile-sub" id="ov-matches-sub">Loading...</div>
+            </div>
+            <div class="stat-tile-icon">⚔️</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-left">
+              <div class="stat-tile-label">Avg ELO</div>
+              <div class="stat-tile-value" id="ov-avgelo">—</div>
+              <div class="stat-tile-sub">Season average</div>
+            </div>
+            <div class="stat-tile-icon">📊</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-left">
+              <div class="stat-tile-label">Top ELO</div>
+              <div class="stat-tile-value" id="ov-topelo">—</div>
+              <div class="stat-tile-sub" id="ov-topelo-sub">—</div>
+            </div>
+            <div class="stat-tile-icon">👑</div>
+          </div>
+        </div>
+
+        <div class="grid-main section-gap">
+          <!-- Recent matches -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">RECENT MATCHES</div>
+                <div class="card-subtitle">LATEST ACTIVITY</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="nav('matches')">View All →</button>
+            </div>
+            <div id="ov-recent-matches">
+              <div style="padding:2rem;text-align:center"><div class="sk sk-anim" style="width:100%;height:60px"></div></div>
+            </div>
+          </div>
+
+          <!-- Top 5 + Activity -->
+          <div style="display:flex;flex-direction:column;gap:1rem">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">TOP PLAYERS</div>
+                  <div class="card-subtitle">BY ELO</div>
+                </div>
+              </div>
+              <div id="ov-top5" style="padding:.5rem 0">
+                <div style="padding:1.5rem;text-align:center"><div class="sk sk-anim" style="width:100%;height:100px"></div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">PENDING CHALLENGES</div>
+              </div>
+              <div id="ov-pending" style="padding:.75rem 1.25rem">
+                <div class="sk sk-anim" style="width:100%;height:40px"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════ LEADERBOARD ══════════════ -->
+      <div class="panel" id="panel-leaderboard">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">PLAYER RANKINGS</div>
+              <div class="card-subtitle" id="lb-subtitle">LOADING...</div>
+            </div>
+            <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+              <div class="search-bar">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input id="lb-search" type="text" placeholder="Search player..." oninput="lbSearch(this.value)" />
+                <button class="search-clear" id="lb-search-clear" onclick="lbClearSearch()">✕</button>
+              </div>
+              <select class="ctrl-select" style="width:auto;padding:.5rem .8rem" onchange="lbSort(this.value)">
+                <option value="elo">Sort: ELO</option>
+                <option value="wins">Sort: Wins</option>
+                <option value="winrate">Sort: Win Rate</option>
+                <option value="matches">Sort: Matches</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:50px">#</th>
+                  <th>Player</th>
+                  <th>ELO</th>
+                  <th>W / L</th>
+                  <th>Win Rate</th>
+                  <th>Streak</th>
+                  <th>Tier</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="lb-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pager" id="lb-pager"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════ MATCHES ══════════════ -->
+      <div class="panel" id="panel-matches">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">MATCH HISTORY</div>
+              <div class="card-subtitle" id="mh-subtitle">LOADING...</div>
+            </div>
+            <div style="display:flex;gap:.5rem;align-items:center">
+              <div class="search-bar">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input id="mh-search" type="text" placeholder="Search player..." oninput="mhSearch(this.value)" />
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="confirmAction('Undo Last Match', 'This will reverse the last reported match and restore previous ELO values.', undoLast)">↩ Undo Last</button>
+            </div>
+          </div>
+          <div id="mh-list"></div>
+          <div class="pager" id="mh-pager"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════ PLAYERS ══════════════ -->
+      <div class="panel" id="panel-players">
+        <div class="grid-2 section-gap">
+          <!-- Set ELO -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">SET PLAYER ELO</div>
+            </div>
+            <div class="card-body">
+              <div class="ctrl-group">
+                <label class="ctrl-label">Player Username</label>
+                <input class="ctrl-input" id="setelo-user" type="text" placeholder="exact username" list="player-list-datalist" />
+                <datalist id="player-list-datalist"></datalist>
+              </div>
+              <div class="ctrl-group">
+                <label class="ctrl-label">New ELO Value</label>
+                <input class="ctrl-input" id="setelo-val" type="number" placeholder="1000" min="100" max="9999" />
+              </div>
+              <button class="btn btn-primary btn-full" onclick="doSetElo()">SET ELO</button>
+            </div>
+          </div>
+
+          <!-- Reset Player -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">RESET PLAYER STATS</div>
+            </div>
+            <div class="card-body">
+              <div class="ctrl-group">
+                <label class="ctrl-label">Player Username</label>
+                <input class="ctrl-input" id="reset-user" type="text" placeholder="exact username" list="player-list-datalist" />
+              </div>
+              <p style="font-family:var(--font-mono);font-size:.65rem;color:#475569;margin-bottom:1rem;line-height:1.6">Resets ELO to 1000, clears wins/losses/draws/streaks. Match history is preserved.</p>
+              <button class="btn btn-danger btn-full" onclick="confirmAction('Reset Player', 'Reset this player\'s stats to default values?', doResetPlayer)">RESET PLAYER</button>
+            </div>
+          </div>
+
+          <!-- Remove Player -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">REMOVE PLAYER</div>
+            </div>
+            <div class="card-body">
+              <div class="ctrl-group">
+                <label class="ctrl-label">Player Username</label>
+                <input class="ctrl-input" id="remove-user" type="text" placeholder="exact username" list="player-list-datalist" />
+              </div>
+              <p style="font-family:var(--font-mono);font-size:.65rem;color:#475569;margin-bottom:1rem;line-height:1.6">Permanently deletes the player from the leaderboard. This cannot be undone.</p>
+              <button class="btn btn-danger btn-full" onclick="confirmAction('Remove Player', 'Permanently delete this player from the leaderboard?', doRemovePlayer)">REMOVE PLAYER</button>
+            </div>
+          </div>
+
+          <!-- Force Win -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">FORCE MATCH RESULT</div>
+            </div>
+            <div class="card-body">
+              <div class="ctrl-group">
+                <label class="ctrl-label">Winner Username</label>
+                <input class="ctrl-input" id="fw-winner" type="text" placeholder="winner" list="player-list-datalist" />
+              </div>
+              <div class="ctrl-group">
+                <label class="ctrl-label">Loser Username</label>
+                <input class="ctrl-input" id="fw-loser" type="text" placeholder="loser" list="player-list-datalist" />
+              </div>
+              <button class="btn btn-primary btn-full" onclick="confirmAction('Force Match Result', 'Apply this forced win? ELO will be adjusted.', doForceWin)">FORCE WIN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════ ADMIN ══════════════ -->
+      <div class="panel" id="panel-admin">
+        <div class="grid-2 section-gap">
+          <!-- Season management -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">SEASON MANAGEMENT</div>
+            </div>
+            <div class="card-body">
+              <div class="ctrl-group">
+                <label class="ctrl-label">Current Season Name</label>
+                <input class="ctrl-input" id="admin-season-name" type="text" placeholder="Season 1" />
+              </div>
+              <p style="font-family:var(--font-mono);font-size:.65rem;color:#475569;margin:.75rem 0 1rem;line-height:1.6">Saves the season name to the database. This appears in the public leaderboard.</p>
+              <button class="btn btn-primary btn-full" onclick="doSaveSeasonName()">SAVE SEASON NAME</button>
+            </div>
+          </div>
+
+          <!-- Leaderboard channel -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">BOT STATUS</div>
+            </div>
+            <div class="card-body">
+              <p style="font-family:var(--font-mono);font-size:.7rem;color:#64748b;line-height:1.7;margin-bottom:1rem">
+                Bot configuration like leaderboard channel and auto-post settings are managed directly via Discord slash commands (<code style="color:var(--cosmic-light)">/admin setlbchannel</code>). Use the admin controls in your Discord server to configure those.
+              </p>
+              <div style="display:flex;flex-direction:column;gap:.5rem">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:.6rem .9rem;background:rgba(7,4,15,.6);border-radius:10px;border:1px solid rgba(139,92,246,.12)">
+                  <span style="font-family:var(--font-mono);font-size:.7rem;color:#64748b">Database Connection</span>
+                  <span id="admin-db-status" style="font-family:var(--font-mono);font-size:.7rem;color:#334155">—</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:.6rem .9rem;background:rgba(7,4,15,.6);border-radius:10px;border:1px solid rgba(139,92,246,.12)">
+                  <span style="font-family:var(--font-mono);font-size:.7rem;color:#64748b">Total Players</span>
+                  <span id="admin-player-cnt" style="font-family:var(--font-mono);font-size:.7rem;color:#334155">—</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:.6rem .9rem;background:rgba(7,4,15,.6);border-radius:10px;border:1px solid rgba(139,92,246,.12)">
+                  <span style="font-family:var(--font-mono);font-size:.7rem;color:#64748b">Total Matches</span>
+                  <span id="admin-match-cnt" style="font-family:var(--font-mono);font-size:.7rem;color:#334155">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="danger-zone">
+          <div class="danger-zone-title">⚠ DANGER ZONE</div>
+          <div class="danger-item">
+            <div class="danger-item-info">
+              <div class="danger-item-label">Undo Last Match</div>
+              <div class="danger-item-desc">Reverses the most recent match and restores previous ELO values.</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="confirmAction('Undo Last Match', 'Reverse the last match result? This will restore previous ELO values.', undoLast)">Undo Last</button>
+          </div>
+          <div class="danger-item">
+            <div class="danger-item-info">
+              <div class="danger-item-label">Clear All Match History</div>
+              <div class="danger-item-desc">Permanently deletes all match records. Player stats are kept.</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="confirmAction('Clear Match History', 'Permanently delete ALL match history? This cannot be undone.', doClearHistory)">Clear History</button>
+          </div>
+          <div class="danger-item">
+            <div class="danger-item-info">
+              <div class="danger-item-label">New Season Reset</div>
+              <div class="danger-item-desc">Resets all player ELOs to 1000 and clears match history. Starts fresh season.</div>
+            </div>
+            <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+              <input class="ctrl-input" id="new-season-name" style="width:140px;padding:.38rem .7rem;font-size:.72rem" type="text" placeholder="New season name" />
+              <button class="btn btn-danger btn-sm" onclick="confirmAction('Start New Season', 'Reset ALL player ELOs and clear all match history? This CANNOT be undone.', doNewSeason)">Start Season</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════ SETTINGS ══════════════ -->
+      <div class="panel" id="panel-settings">
+        <div class="grid-2 section-gap">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">RANK TIERS</div>
+            </div>
+            <div class="card-body" id="settings-tiers"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">DASHBOARD INFO</div>
+            </div>
+            <div class="card-body">
+              <p style="font-family:var(--font-mono);font-size:.7rem;color:#64748b;line-height:1.8;margin-bottom:1.25rem">
+                This dashboard connects directly to your Supabase database. Changes made here are reflected immediately in the Discord bot (on next interaction or data fetch).
+              </p>
+              <div style="display:flex;flex-direction:column;gap:.5rem">
+                <div style="padding:.65rem .9rem;background:rgba(7,4,15,.6);border-radius:10px;border:1px solid rgba(139,92,246,.1)">
+                  <div style="font-family:var(--font-mono);font-size:.62rem;color:#334155;margin-bottom:.25rem">SUPABASE URL</div>
+                  <div style="font-family:var(--font-mono);font-size:.72rem;color:#475569;word-break:break-all" id="cfg-display-url">Not connected</div>
+                </div>
+                <div style="padding:.65rem .9rem;background:rgba(7,4,15,.6);border-radius:10px;border:1px solid rgba(139,92,246,.1)">
+                  <div style="font-family:var(--font-mono);font-size:.62rem;color:#334155;margin-bottom:.25rem">PLAYERS TABLE</div>
+                  <div style="font-family:var(--font-mono);font-size:.72rem;color:var(--cosmic-light)">duck_commands</div>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-full" style="margin-top:1rem" onclick="openConfig()">Change Credentials →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
 <script>
-/* ═══════════════════════════════════════════════════════════════
-   CONFIG & TIERS
-═══════════════════════════════════════════════════════════════ */
+/* ═══ TIERS ═══════════════════════════════════════════ */
 const TIERS = [
   { name:'Grandmaster', emoji:'👑', min:2000, color:'#FF6B35' },
   { name:'Master',      emoji:'💎', min:1700, color:'#9B59B6' },
@@ -679,400 +885,487 @@ const TIERS = [
   { name:'Silver',      emoji:'🥈', min:900,  color:'#95A5A6' },
   { name:'Bronze',      emoji:'🥉', min:0,    color:'#CD6133' },
 ]
+function getTier(elo) { return TIERS.find(t => elo >= t.min) || TIERS[TIERS.length-1] }
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+function timeAgo(ts) {
+  const s = Math.floor((Date.now() - ts) / 1000)
+  if (s < 60) return `${s}s ago`
+  if (s < 3600) return `${Math.floor(s/60)}m ago`
+  if (s < 86400) return `${Math.floor(s/3600)}h ago`
+  return `${Math.floor(s/86400)}d ago`
+}
+function fmtElo(e) { return Number(e||0).toLocaleString() }
+function wr(p) { const t = (p.wins||0)+(p.losses||0); return t===0?0:Math.round((p.wins||0)/t*100) }
 
-function getTier(elo) {
-  return TIERS.find(t => elo >= t.min) || TIERS[TIERS.length - 1]
+/* ═══ STATE ════════════════════════════════════════════ */
+let sb = null
+let allPlayers = [], allHistory = [], pendingChallenges = [], settings = {}
+let lbFiltered = [], lbPage = 1, lbQuery = '', lbSortBy = 'elo', lbSortDir = 'desc'
+let mhFiltered = [], mhPage = 1, mhQuery = ''
+const PER_PAGE = 20
+let confirmCallback = null
+let currentPanel = 'overview'
+
+/* ═══ CLOCK ════════════════════════════════════════════ */
+function updateClock() {
+  const now = new Date()
+  document.getElementById('topbar-clock').textContent = now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})
+}
+setInterval(updateClock, 1000)
+updateClock()
+
+/* ═══ NAV ══════════════════════════════════════════════ */
+const panelTitles = { overview:'DASHBOARD', leaderboard:'LEADERBOARD', matches:'MATCH HISTORY', players:'PLAYER MANAGEMENT', admin:'ADMIN CONTROLS', settings:'SETTINGS' }
+function nav(id) {
+  document.querySelectorAll('.sb-item').forEach(el => el.classList.remove('active'))
+  document.getElementById('nav-'+id)?.classList.add('active')
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'))
+  document.getElementById('panel-'+id)?.classList.add('active')
+  document.getElementById('topbar-title').textContent = panelTitles[id] || id.toUpperCase()
+  currentPanel = id
+  document.getElementById('sidebar').classList.remove('open')
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   STATE
-═══════════════════════════════════════════════════════════════ */
-let allPlayers = []
-let filtered   = []
-let sortBy     = 'elo'
-let sortDir    = 'desc'
-let query      = ''
-let page       = 1
-const PER_PAGE = 15
+/* ═══ TOAST ════════════════════════════════════════════ */
+function toast(msg, type='info', icon='') {
+  const icons = { success:'✅', error:'❌', info:'ℹ️' }
+  const t = document.createElement('div')
+  t.className = `toast ${type}`
+  t.innerHTML = `<span>${icon||icons[type]}</span><span>${msg}</span>`
+  document.getElementById('toast-container').appendChild(t)
+  setTimeout(() => { t.style.animation='toastOut .3s ease-out forwards'; setTimeout(()=>t.remove(),300) }, 3000)
+}
 
-let supabaseClient = null
-let realtimeChannel = null
+/* ═══ CONFIRM ══════════════════════════════════════════ */
+function confirmAction(title, msg, cb) {
+  document.getElementById('confirm-title').textContent = title
+  document.getElementById('confirm-msg').textContent = msg
+  confirmCallback = cb
+  document.getElementById('confirm-overlay').classList.add('open')
+  document.getElementById('confirm-ok-btn').onclick = () => { closeConfirm(); cb() }
+}
+function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('open') }
 
-/* ═══════════════════════════════════════════════════════════════
-   CONFIG / CREDENTIALS
-═══════════════════════════════════════════════════════════════ */
+/* ═══ CONFIG ═══════════════════════════════════════════ */
 function saveConfig() {
   const url = document.getElementById('cfg-url').value.trim()
   const key = document.getElementById('cfg-key').value.trim()
-  if (!url || !key) { alert('Please enter both URL and Anon Key.'); return }
+  if (!url || !key) { toast('Enter both URL and Key', 'error'); return }
   localStorage.setItem('cr_url', url)
   localStorage.setItem('cr_key', key)
   document.getElementById('config-overlay').style.display = 'none'
   initSupabase(url, key)
 }
-
 function openConfig() {
-  const url = localStorage.getItem('cr_url') || ''
-  const key = localStorage.getItem('cr_key') || ''
-  document.getElementById('cfg-url').value = url
-  document.getElementById('cfg-key').value = key
+  document.getElementById('cfg-url').value = localStorage.getItem('cr_url') || ''
+  document.getElementById('cfg-key').value = localStorage.getItem('cr_key') || ''
   document.getElementById('config-overlay').style.display = 'flex'
 }
-
 function checkConfig() {
   const url = localStorage.getItem('cr_url')
   const key = localStorage.getItem('cr_key')
-  if (url && key) {
-    document.getElementById('config-overlay').style.display = 'none'
-    initSupabase(url, key)
-  } else {
-    renderSkeleton()
-  }
+  if (url && key) { document.getElementById('config-overlay').style.display='none'; initSupabase(url, key) }
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   SUPABASE
-═══════════════════════════════════════════════════════════════ */
+/* ═══ SUPABASE ═════════════════════════════════════════ */
 function initSupabase(url, key) {
-  supabaseClient = window.supabase.createClient(url, key)
-  renderSkeleton()
-  fetchPlayers()
+  sb = window.supabase.createClient(url, key)
+  setConnected(false)
+  document.getElementById('cfg-display-url').textContent = url
+  refreshAll()
   subscribeRealtime()
+}
+
+function setConnected(ok) {
+  const dot = document.getElementById('sb-conn-dot')
+  const txt = document.getElementById('sb-conn-text')
+  const liveDot = document.getElementById('sb-live-dot')
+  dot.className = 'sb-conn-dot' + (ok ? ' connected' : '')
+  txt.textContent = ok ? 'Connected' : 'Connecting...'
+  txt.style.color = ok ? 'var(--emerald)' : '#334155'
+  liveDot.style.background = ok ? 'var(--emerald)' : '#334155'
+  document.getElementById('admin-db-status').textContent = ok ? '✅ Connected' : '❌ Disconnected'
+  document.getElementById('admin-db-status').style.color = ok ? 'var(--emerald)' : 'var(--red)'
+}
+
+async function refreshAll() {
+  if (!sb) return
+  await Promise.all([ fetchPlayers(), fetchHistory(), fetchPending(), fetchSettings() ])
 }
 
 async function fetchPlayers() {
   try {
-    const { data, error } = await supabaseClient
-      .from('bot_users')
-      .select('*')
-      .order('elo', { ascending: false })
+    const { data, error } = await sb.from('duck_commands').select('*').order('elo', { ascending: false })
     if (error) throw error
     allPlayers = data || []
-    updateStats()
-    updateLeaderCard()
-    applyFilters()
-  } catch (err) {
-    console.error('Fetch error:', err)
-    document.getElementById('lb-body').innerHTML =
-      `<tr><td colspan="6" class="no-results">
-        <span class="no-results-icon">⚠️</span>
-        <span class="no-results-text">Could not connect to Supabase.<br/>Check your credentials.</span>
-      </td></tr>`
-  }
+    setConnected(true)
+    renderOverviewStats()
+    renderOverviewTop5()
+    renderLeaderboard()
+    updateDatalist()
+    document.getElementById('sb-player-count').textContent = allPlayers.length
+    document.getElementById('admin-player-cnt').textContent = allPlayers.length
+  } catch(e) { console.error('fetchPlayers:', e); setConnected(false) }
+}
+
+async function fetchHistory() {
+  try {
+    const { data, error } = await sb.from('match_history').select('*').order('timestamp', { ascending: false }).limit(200)
+    if (error) throw error
+    allHistory = data || []
+    renderOverviewRecent()
+    renderMatchHistory()
+    document.getElementById('admin-match-cnt').textContent = allHistory.length
+  } catch(e) { console.error('fetchHistory:', e) }
+}
+
+async function fetchPending() {
+  try {
+    const { data, error } = await sb.from('pending_challenges').select('*')
+    if (error) throw error
+    pendingChallenges = data || []
+    renderPending()
+  } catch(e) { console.error('fetchPending:', e) }
+}
+
+async function fetchSettings() {
+  try {
+    const { data, error } = await sb.from('settings').select('*').limit(1).maybeSingle()
+    if (error) throw error
+    settings = data || {}
+    if (settings.season_name) document.getElementById('admin-season-name').value = settings.season_name
+  } catch(e) { console.error('fetchSettings:', e) }
 }
 
 function subscribeRealtime() {
-  if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel)
-  realtimeChannel = supabaseClient
-    .channel('bot_users_changes')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'bot_users' }, () => {
-      fetchPlayers()
-    })
+  if (!sb) return
+  sb.channel('dashboard_realtime')
+    .on('postgres_changes', { event:'*', schema:'public', table:'duck_commands' }, fetchPlayers)
+    .on('postgres_changes', { event:'*', schema:'public', table:'match_history' }, fetchHistory)
+    .on('postgres_changes', { event:'*', schema:'public', table:'pending_challenges' }, fetchPending)
     .subscribe()
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   STATS + HERO
-═══════════════════════════════════════════════════════════════ */
-function updateStats() {
-  const total   = allPlayers.length
-  const matches = allPlayers.reduce((s, p) => s + (p.wins||0) + (p.losses||0), 0)
-  const avgElo  = total ? Math.round(allPlayers.reduce((s, p) => s + p.elo, 0) / total) : 0
-
-  animateNumber('stat-players', total)
-  animateNumber('stat-matches', matches)
-  animateNumber('stat-avgelo', avgElo)
+/* ═══ DATALIST ═════════════════════════════════════════ */
+function updateDatalist() {
+  const dl = document.getElementById('player-list-datalist')
+  dl.innerHTML = allPlayers.map(p => `<option value="${escHtml(p.username)}">`).join('')
 }
 
-function animateNumber(id, target) {
-  const el = document.getElementById(id)
-  if (!el) return
-  let start = 0, duration = 900
-  const step = target / (duration / 16)
-  const timer = setInterval(() => {
-    start += step
-    if (start >= target) { el.textContent = target.toLocaleString(); clearInterval(timer) }
-    else el.textContent = Math.floor(start).toLocaleString()
-  }, 16)
+/* ═══ OVERVIEW ═════════════════════════════════════════ */
+function renderOverviewStats() {
+  const total = allPlayers.length
+  const matches = allHistory.length
+  const avgElo = total ? Math.round(allPlayers.reduce((s,p)=>s+p.elo,0)/total) : 0
+  const top = allPlayers[0]
+  document.getElementById('ov-players').textContent = total.toLocaleString()
+  document.getElementById('ov-players-sub').textContent = `${total} registered`
+  document.getElementById('ov-matches').textContent = matches.toLocaleString()
+  document.getElementById('ov-matches-sub').textContent = 'all time'
+  document.getElementById('ov-avgelo').textContent = avgElo.toLocaleString()
+  document.getElementById('ov-topelo').textContent = top ? fmtElo(top.elo) : '—'
+  document.getElementById('ov-topelo-sub').textContent = top ? (top.display_name || top.username) : '—'
 }
 
-function updateLeaderCard() {
-  const card = document.getElementById('leader-card')
-  const leader = allPlayers[0]
-  if (!leader) {
-    card.innerHTML = `<p style="text-align:center;color:#475569;font-family:var(--font-mono);font-size:.8rem;padding:1rem">No players yet. Start reporting matches!</p>`
-    return
-  }
-  const tier = getTier(leader.elo)
-  const total = (leader.wins||0) + (leader.losses||0)
-  const wr = total === 0 ? 0 : Math.round(((leader.wins||0) / total) * 100)
-  const eloFill = Math.min(100, (leader.elo / 2000) * 100)
-
-  card.innerHTML = `
-    <div class="leader-inner">
-      <div class="leader-medal">
-        🥇
-        <div class="leader-rank-tag">#1</div>
-      </div>
-      <div class="leader-info">
-        <div class="leader-tier">
-          <span>${tier.emoji}</span>
-          <span class="leader-tier-name">${tier.name}</span>
-        </div>
-        <div class="leader-name">${escHtml(leader.username)}</div>
-        <div class="leader-meta">
-          <span class="leader-elo">${leader.elo.toLocaleString()} ELO</span>
-          <span class="leader-wl">${leader.wins||0}W · ${leader.losses||0}L · ${wr}% WR</span>
-        </div>
-      </div>
-      <div class="leader-crown">👑</div>
-    </div>
-    <div class="leader-bar-wrap">
-      <div class="leader-bar-label">
-        <span>ELO DOMINANCE</span>
-        <span>${leader.elo} / 2000</span>
-      </div>
-      <div class="leader-bar-bg">
-        <div class="leader-bar-fill" id="leader-bar" style="width:0%"></div>
-      </div>
-    </div>
-  `
-  // animate bar
-  setTimeout(() => {
-    const bar = document.getElementById('leader-bar')
-    if (bar) bar.style.width = eloFill + '%'
-  }, 100)
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   SEARCH & SORT
-═══════════════════════════════════════════════════════════════ */
-function onSearch(val) {
-  query = val
-  page = 1
-  document.getElementById('search-clear').style.display = val ? 'block' : 'none'
-  applyFilters()
-}
-
-function clearSearch() {
-  document.getElementById('search-input').value = ''
-  onSearch('')
-}
-
-function setSort(col) {
-  if (sortBy === col) sortDir = sortDir === 'desc' ? 'asc' : 'desc'
-  else { sortBy = col; sortDir = 'desc' }
-  page = 1
-  updateSortHeaders()
-  applyFilters()
-}
-
-function updateSortHeaders() {
-  const cols = { elo:'th-elo', winrate:'th-winrate', wins:'th-wins' }
-  for (const [col, id] of Object.entries(cols)) {
-    const el = document.getElementById(id)
-    if (!el) continue
-    if (col === sortBy) {
-      el.className = el.className.replace('sort-active','') + ' sort-active'
-      el.textContent = {elo:'ELO', winrate:'Win Rate', wins:'W / L'}[col] + (sortDir === 'desc' ? ' ↓' : ' ↑')
-    } else {
-      el.className = el.className.replace(' sort-active','')
-      el.textContent = {elo:'ELO', winrate:'Win Rate', wins:'W / L'}[col]
-    }
-  }
-}
-
-function applyFilters() {
-  filtered = allPlayers.filter(p =>
-    p.username.toLowerCase().includes(query.toLowerCase())
-  )
-
-  filtered.sort((a, b) => {
-    let av, bv
-    if (sortBy === 'elo')     { av = a.elo;     bv = b.elo }
-    if (sortBy === 'wins')    { av = a.wins||0;  bv = b.wins||0 }
-    if (sortBy === 'winrate') {
-      av = (a.wins||0) / Math.max(1, (a.wins||0) + (a.losses||0))
-      bv = (b.wins||0) / Math.max(1, (b.wins||0) + (b.losses||0))
-    }
-    return sortDir === 'desc' ? bv - av : av - bv
-  })
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE))
-  if (page > totalPages) page = totalPages
-
-  document.getElementById('lb-subtitle').textContent =
-    `${filtered.length} PLAYERS · SORTED BY ${sortBy.toUpperCase()}`
-
-  renderRows()
-  renderPagination()
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   RENDER ROWS
-═══════════════════════════════════════════════════════════════ */
-function renderSkeleton() {
-  const tbody = document.getElementById('lb-body')
-  tbody.innerHTML = Array.from({length: 8}).map((_, i) => `
-    <tr style="animation-delay:${i*80}ms">
-      <td class="rank-cell"><div class="sk sk-anim" style="width:28px;height:18px"></div></td>
-      <td>
-        <div class="player-cell">
-          <div class="sk sk-anim" style="width:38px;height:38px;border-radius:50%"></div>
-          <div>
-            <div class="sk sk-anim" style="width:120px;height:16px;margin-bottom:5px"></div>
-            <div class="sk sk-anim" style="width:70px;height:12px"></div>
-          </div>
-        </div>
-      </td>
-      <td class="col-elo"><div class="sk sk-anim" style="width:60px;height:16px"></div></td>
-      <td><div class="sk sk-anim" style="width:44px;height:30px;border-radius:8px"></div></td>
-      <td class="col-wl"><div class="sk sk-anim" style="width:70px;height:16px"></div></td>
-      <td class="col-tier"><div class="sk sk-anim" style="width:90px;height:24px;border-radius:999px"></div></td>
-    </tr>
-  `).join('')
-}
-
-function renderRows() {
-  const tbody = document.getElementById('lb-body')
-  const slice = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
-  const maxElo = allPlayers.length ? allPlayers[0].elo : 1000
-
-  if (slice.length === 0) {
-    tbody.innerHTML = `
-      <tr><td colspan="6">
-        <div class="no-results">
-          <span class="no-results-icon">🔭</span>
-          <span class="no-results-text">${query ? `No players matching "${escHtml(query)}"` : 'No players found.'}</span>
-        </div>
-      </td></tr>`
-    return
-  }
-
+function renderOverviewTop5() {
+  const el = document.getElementById('ov-top5')
   const medals = ['🥇','🥈','🥉']
-  const eloRanked = [...allPlayers].sort((a,b) => b.elo - a.elo)
+  if (!allPlayers.length) { el.innerHTML = '<div class="empty-state"><span class="empty-text">No players yet.</span></div>'; return }
+  el.innerHTML = allPlayers.slice(0,5).map((p,i) => {
+    const tier = getTier(p.elo)
+    const name = p.display_name || p.username
+    return `<div style="display:flex;align-items:center;gap:.65rem;padding:.6rem 1.25rem;border-bottom:1px solid rgba(139,92,246,.07)">
+      <span style="font-size:1rem;width:24px;text-align:center">${i<3?medals[i]:`<span style='font-family:var(--font-mono);font-size:.75rem;color:#475569'>#${i+1}</span>`}</span>
+      <div class="p-avatar" style="background:${tier.color}18;border:1px solid ${tier.color}44;color:${tier.color};width:28px;height:28px;font-size:.65rem">${name.charAt(0).toUpperCase()}</div>
+      <span style="font-weight:600;font-size:.9rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(name)}</span>
+      <span style="font-family:var(--font-display);font-weight:700;font-size:.82rem;color:${tier.color}">${fmtElo(p.elo)}</span>
+    </div>`
+  }).join('') + (allPlayers.length===0?'':'<div style="padding:.5rem 1.25rem;border-top:1px solid rgba(139,92,246,.07)"><button class="btn btn-ghost btn-sm btn-full" onclick="nav(\'leaderboard\')">View Full Leaderboard →</button></div>')
+}
 
-  tbody.innerHTML = slice.map((player, idx) => {
-    const eloRank = eloRanked.indexOf(player) + 1
-    const globalRank = (page - 1) * PER_PAGE + idx + 1
-    const tier = getTier(player.elo)
-    const total = (player.wins||0) + (player.losses||0)
-    const wr = total === 0 ? 0 : Math.round(((player.wins||0) / total) * 100)
-    const eloFillPct = Math.min(100, ((player.elo || 0) / maxElo) * 100)
-    const initial = player.username.charAt(0).toUpperCase()
-
-    // Rank display
-    let rankHtml
-    if (eloRank <= 3 && sortBy === 'elo' && sortDir === 'desc' && !query) {
-      rankHtml = `<span class="rank-medal">${medals[eloRank-1]}</span>`
-    } else {
-      rankHtml = `<span class="rank-num">#${globalRank}</span>`
-    }
-
-    // WR color
-    const wrBg    = wr >= 60 ? 'rgba(16,185,129,.14)' : wr >= 40 ? 'rgba(139,92,246,.14)' : 'rgba(239,68,68,.14)'
-    const wrColor = wr >= 60 ? '#10b981' : wr >= 40 ? '#a78bfa' : '#ef4444'
-    const wrBord  = wr >= 60 ? 'rgba(16,185,129,.25)' : wr >= 40 ? 'rgba(139,92,246,.25)' : 'rgba(239,68,68,.25)'
-
-    return `
-    <tr style="animation-delay:${idx*45}ms">
-      <td class="rank-cell">${rankHtml}</td>
-      <td>
-        <div class="player-cell">
-          <div class="player-avatar" style="background:${tier.color}1a;border:1px solid ${tier.color}55;color:${tier.color}">
-            ${initial}
-          </div>
-          <div>
-            <div class="player-name">${escHtml(player.username)}</div>
-            <div class="player-sub">${tier.emoji} ${tier.name}</div>
-          </div>
-        </div>
-      </td>
-      <td class="col-elo">
-        <div class="elo-wrap">
-          <span class="elo-value" style="color:${tier.color}">${(player.elo||0).toLocaleString()}</span>
-          <div class="elo-bar-bg">
-            <div class="elo-bar-fill" style="width:${eloFillPct}%;background:linear-gradient(90deg,#7c3aed,${tier.color})"></div>
-          </div>
-        </div>
-      </td>
-      <td>
-        <div class="wr-badge" style="background:${wrBg};border:1px solid ${wrBord};color:${wrColor}">
-          ${wr}%
-        </div>
-      </td>
-      <td class="col-wl">
-        <span class="wl-cell">
-          <span class="wins-text">${player.wins||0}W</span>
-          <span class="sep-text">/</span>
-          <span class="loss-text">${player.losses||0}L</span>
-        </span>
-      </td>
-      <td class="col-tier">
-        <span class="tier-badge" style="background:${tier.color}18;border:1px solid ${tier.color}44;color:${tier.color}">
-          ${tier.emoji} ${tier.name}
-        </span>
-      </td>
-    </tr>`
+function renderOverviewRecent() {
+  const el = document.getElementById('ov-recent-matches')
+  const recent = allHistory.slice(0,8)
+  if (!recent.length) { el.innerHTML = '<div class="empty-state"><span class="empty-icon">⚔️</span><span class="empty-text">No matches yet.</span></div>'; return }
+  const icons = { win:'⚔️', loss:'🛡️', draw:'🤝' }
+  el.innerHTML = recent.map(m => {
+    const isWin = m.result === 'win', isDraw = m.result === 'draw'
+    const change = m.change || 0
+    return `<div class="match-row">
+      <div class="match-result-badge ${m.result||'draw'}">${icons[m.result]||'🤝'}</div>
+      <div class="match-players">
+        <div class="match-vs">${escHtml(m.player1_name||'?')} vs ${escHtml(m.player2_name||'?')}</div>
+        <div class="match-meta">${timeAgo(new Date(m.timestamp).getTime())}${m.forced?' · FORCED':''}</div>
+      </div>
+      <div class="match-elo-change ${isWin?'pos':isDraw?'':' neg'}">${isWin?'+':isDraw?'±':'-'}${change} ELO</div>
+    </div>`
   }).join('')
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   PAGINATION
-═══════════════════════════════════════════════════════════════ */
-function renderPagination() {
-  const pg = document.getElementById('pagination')
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE))
+function renderPending() {
+  const el = document.getElementById('ov-pending')
+  if (!pendingChallenges.length) { el.innerHTML = '<div style="font-family:var(--font-mono);font-size:.7rem;color:#334155;text-align:center;padding:.5rem">No pending challenges</div>'; return }
+  el.innerHTML = pendingChallenges.slice(0,5).map(c => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid rgba(139,92,246,.07);font-size:.85rem">
+      <span><span style="color:var(--cosmic-light)">${escHtml(c.challenger_id)}</span> → ${escHtml(c.opponent_id)}</span>
+      <span style="font-family:var(--font-mono);font-size:.62rem;color:#334155">${timeAgo(new Date(c.created_at).getTime())}</span>
+    </div>`).join('')
+}
 
-  if (totalPages <= 1) { pg.style.display = 'none'; return }
-  pg.style.display = 'flex'
+/* ═══ LEADERBOARD ══════════════════════════════════════ */
+function lbSearch(v) {
+  lbQuery = v; lbPage = 1
+  document.getElementById('lb-search-clear').style.display = v ? 'block' : 'none'
+  renderLeaderboard()
+}
+function lbClearSearch() { document.getElementById('lb-search').value=''; lbSearch('') }
+function lbSort(v) { lbSortBy = v; lbPage = 1; renderLeaderboard() }
 
-  let btns = ''
-  // Prev
-  btns += `<button class="pg-btn" onclick="goPage(${page-1})" ${page===1?'disabled':''}>← Prev</button>`
+function renderLeaderboard() {
+  let list = [...allPlayers]
+  if (lbQuery) list = list.filter(p => (p.username||'').toLowerCase().includes(lbQuery.toLowerCase()) || (p.display_name||'').toLowerCase().includes(lbQuery.toLowerCase()))
 
-  // Page numbers (show up to 5)
-  const start = Math.max(1, Math.min(page - 2, totalPages - 4))
-  const end   = Math.min(totalPages, start + 4)
-  for (let p = start; p <= end; p++) {
-    btns += `<button class="pg-btn ${p===page?'active':''}" onclick="goPage(${p})">${p}</button>`
+  if (lbSortBy === 'elo')     list.sort((a,b) => b.elo - a.elo)
+  if (lbSortBy === 'wins')    list.sort((a,b) => (b.wins||0) - (a.wins||0))
+  if (lbSortBy === 'winrate') list.sort((a,b) => wr(b) - wr(a))
+  if (lbSortBy === 'matches') list.sort((a,b) => ((b.wins||0)+(b.losses||0)) - ((a.wins||0)+(a.losses||0)))
+  if (lbSortDir === 'asc') list.reverse()
+  lbFiltered = list
+
+  const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE))
+  if (lbPage > totalPages) lbPage = totalPages
+
+  document.getElementById('lb-subtitle').textContent = `${list.length} PLAYERS · SORTED BY ${lbSortBy.toUpperCase()}`
+
+  const slice = list.slice((lbPage-1)*PER_PAGE, lbPage*PER_PAGE)
+  const medals = ['🥇','🥈','🥉']
+  const eloSorted = [...allPlayers].sort((a,b)=>b.elo-a.elo)
+
+  const tbody = document.getElementById('lb-tbody')
+  if (!slice.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><span class="empty-icon">🔭</span><span class="empty-text">${lbQuery?`No players matching "${escHtml(lbQuery)}"`:' No players yet.'}</span></div></td></tr>`
+  } else {
+    tbody.innerHTML = slice.map((p, idx) => {
+      const tier = getTier(p.elo)
+      const eloRank = eloSorted.indexOf(p)+1
+      const globalRank = (lbPage-1)*PER_PAGE+idx+1
+      const rankHtml = eloRank<=3 && lbSortBy==='elo' && !lbQuery ? `<span class="rank-medal">${medals[eloRank-1]}</span>` : `<span class="rank-num">#${globalRank}</span>`
+      const winRate = wr(p)
+      const wrBg = winRate>=60?'rgba(16,185,129,.14)':winRate>=40?'rgba(139,92,246,.14)':'rgba(239,68,68,.14)'
+      const wrColor = winRate>=60?'#10b981':winRate>=40?'#a78bfa':'#ef4444'
+      const wrBord = winRate>=60?'rgba(16,185,129,.25)':winRate>=40?'rgba(139,92,246,.25)':'rgba(239,68,68,.25)'
+      const streak = p.streak||0
+      const streakHtml = streak>0?`<span style="color:var(--emerald);font-family:var(--font-mono);font-size:.8rem">🔥${streak}W</span>`:streak<0?`<span style="color:var(--red);font-family:var(--font-mono);font-size:.8rem">❄️${Math.abs(streak)}L</span>`:`<span style="color:#334155;font-family:var(--font-mono);font-size:.8rem">—</span>`
+      const name = p.display_name || p.username
+      return `<tr style="animation-delay:${idx*30}ms">
+        <td>${rankHtml}</td>
+        <td><div class="p-cell"><div class="p-avatar" style="background:${tier.color}1a;border:1px solid ${tier.color}44;color:${tier.color}">${name.charAt(0).toUpperCase()}</div><div><div class="p-name">${escHtml(name)}</div><div class="p-tier-sub">${p.username}</div></div></div></td>
+        <td><span class="elo-val" style="color:${tier.color}">${fmtElo(p.elo)}</span></td>
+        <td><span class="wl-wins">${p.wins||0}W</span><span class="wl-sep">/</span><span class="wl-loss">${p.losses||0}L</span></td>
+        <td><span class="wr-pill" style="background:${wrBg};border:1px solid ${wrBord};color:${wrColor}">${winRate}%</span></td>
+        <td>${streakHtml}</td>
+        <td><span class="tier-pill" style="background:${tier.color}18;border:1px solid ${tier.color}44;color:${tier.color}">${tier.emoji} ${tier.name}</span></td>
+        <td><div style="display:flex;gap:.3rem">
+          <button class="btn btn-ghost btn-sm" onclick="quickSetElo('${escHtml(p.username)}')">Edit ELO</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmAction('Remove ${escHtml(name)}','Remove this player from the leaderboard?',()=>removePlayerByUsername('${escHtml(p.username)}'))">✕</button>
+        </div></td>
+      </tr>`
+    }).join('')
   }
 
-  // Next
-  btns += `<button class="pg-btn" onclick="goPage(${page+1})" ${page===totalPages?'disabled':''}>Next →</button>`
-
-  pg.innerHTML = `
-    <span class="pg-info">Page ${page} of ${totalPages} · ${filtered.length} players</span>
-    <div class="pg-buttons">${btns}</div>
-  `
+  renderPager('lb-pager', lbPage, totalPages, (p) => { lbPage=p; renderLeaderboard() }, list.length)
 }
 
-function goPage(p) {
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE))
-  if (p < 1 || p > totalPages) return
-  page = p
-  renderRows()
-  renderPagination()
-  document.getElementById('leaderboard').scrollIntoView({ behavior: 'smooth', block: 'start' })
+/* ═══ MATCH HISTORY ════════════════════════════════════ */
+function mhSearch(v) { mhQuery = v; mhPage = 1; renderMatchHistory() }
+
+function renderMatchHistory() {
+  let list = [...allHistory]
+  if (mhQuery) list = list.filter(m => (m.player1_name||'').toLowerCase().includes(mhQuery.toLowerCase()) || (m.player2_name||'').toLowerCase().includes(mhQuery.toLowerCase()))
+  mhFiltered = list
+
+  const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE))
+  if (mhPage > totalPages) mhPage = totalPages
+  document.getElementById('mh-subtitle').textContent = `${list.length} MATCHES`
+
+  const slice = list.slice((mhPage-1)*PER_PAGE, mhPage*PER_PAGE)
+  const icons = { win:'⚔️', loss:'🛡️', draw:'🤝' }
+
+  const el = document.getElementById('mh-list')
+  if (!slice.length) { el.innerHTML = '<div class="empty-state"><span class="empty-icon">📜</span><span class="empty-text">No matches found.</span></div>'; return }
+
+  el.innerHTML = slice.map(m => {
+    const isWin = m.result==='win', isDraw = m.result==='draw'
+    const change = m.change||0
+    const ts = new Date(m.timestamp).getTime()
+    return `<div class="match-row">
+      <div class="match-result-badge ${m.result||'draw'}">${icons[m.result]||'🤝'}</div>
+      <div class="match-players">
+        <div class="match-vs"><strong>${escHtml(m.player1_name||'?')}</strong> vs <strong>${escHtml(m.player2_name||'?')}</strong></div>
+        <div class="match-meta">${timeAgo(ts)} · ${new Date(ts).toLocaleDateString()} ${new Date(ts).toLocaleTimeString([])}${m.forced?' · <span style="color:var(--amber)">FORCED</span>':''}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="match-elo-change ${isWin?'pos':isDraw?'':' neg'}">${isWin?'+':isDraw?'±':'-'}${change}</div>
+        <div style="font-family:var(--font-mono);font-size:.62rem;color:#334155;text-transform:uppercase;margin-top:.15rem">${m.result||'draw'}</div>
+      </div>
+    </div>`
+  }).join('')
+
+  renderPager('mh-pager', mhPage, totalPages, (p) => { mhPage=p; renderMatchHistory() }, list.length)
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   UTILS
-═══════════════════════════════════════════════════════════════ */
-function escHtml(str) {
-  return String(str)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+/* ═══ PAGER ════════════════════════════════════════════ */
+function renderPager(id, page, total, cb, count) {
+  const el = document.getElementById(id)
+  if (total <= 1) { el.style.display='none'; return }
+  el.style.display='flex'
+  const start = Math.max(1, Math.min(page-2, total-4))
+  const end = Math.min(total, start+4)
+  let btns = `<button class="pg-btn" ${page===1?'disabled':''} onclick="(${cb})(${page-1})">← Prev</button>`
+  for (let p=start;p<=end;p++) btns += `<button class="pg-btn ${p===page?'active':''}" onclick="(${cb})(${p})">${p}</button>`
+  btns += `<button class="pg-btn" ${page===total?'disabled':''} onclick="(${cb})(${page+1})">Next →</button>`
+  el.innerHTML = `<span class="pager-info">Page ${page}/${total} · ${count} records</span><div class="pager-btns">${btns}</div>`
 }
 
-// Navbar scroll effect
-window.addEventListener('scroll', () => {
-  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20)
-})
+/* ═══ SETTINGS RENDER ══════════════════════════════════ */
+function renderSettingsTiers() {
+  const el = document.getElementById('settings-tiers')
+  el.innerHTML = TIERS.map(t => `
+    <div class="tier-row">
+      <span style="font-size:1.2rem">${t.emoji}</span>
+      <div style="flex:1">
+        <div style="font-weight:600;color:${t.color}">${t.name}</div>
+        <div style="font-family:var(--font-mono);font-size:.65rem;color:#475569">${t.min.toLocaleString()}+ ELO</div>
+      </div>
+      <div style="width:12px;height:12px;border-radius:50%;background:${t.color}"></div>
+    </div>`).join('')
+}
+renderSettingsTiers()
 
-/* ═══════════════════════════════════════════════════════════════
-   BOOT
-═══════════════════════════════════════════════════════════════ */
+/* ═══ ADMIN ACTIONS ════════════════════════════════════ */
+function findPlayer(username) {
+  return allPlayers.find(p => p.username.toLowerCase() === username.toLowerCase() || (p.display_name||'').toLowerCase() === username.toLowerCase())
+}
+
+async function doSetElo() {
+  const username = document.getElementById('setelo-user').value.trim()
+  const newElo = parseInt(document.getElementById('setelo-val').value)
+  if (!username || isNaN(newElo)) { toast('Fill in both fields', 'error'); return }
+  const p = findPlayer(username)
+  if (!p) { toast(`Player "${username}" not found`, 'error'); return }
+  const { error } = await sb.from('duck_commands').update({ elo: newElo, best_elo: Math.max(newElo, p.best_elo||0) }).eq('user_id', p.user_id)
+  if (error) { toast('Failed: ' + error.message, 'error'); return }
+  toast(`Set ${p.display_name||p.username}'s ELO to ${newElo}`, 'success')
+  document.getElementById('setelo-user').value = ''
+  document.getElementById('setelo-val').value = ''
+  fetchPlayers()
+}
+
+function quickSetElo(username) {
+  nav('players')
+  setTimeout(() => {
+    document.getElementById('setelo-user').value = username
+    document.getElementById('setelo-val').focus()
+  }, 100)
+}
+
+async function doResetPlayer() {
+  const username = document.getElementById('reset-user').value.trim()
+  const p = findPlayer(username)
+  if (!p) { toast(`Player "${username}" not found`, 'error'); return }
+  const { error } = await sb.from('duck_commands').update({ elo:1000, wins:0, losses:0, draws:0, streak:0, best_streak:0, best_elo:1000, total_elo_gained:0, total_elo_lost:0 }).eq('user_id', p.user_id)
+  if (error) { toast('Failed: ' + error.message, 'error'); return }
+  toast(`Reset ${p.display_name||p.username}'s stats`, 'success')
+  document.getElementById('reset-user').value = ''
+  fetchPlayers()
+}
+
+async function doRemovePlayer() {
+  const username = document.getElementById('remove-user').value.trim()
+  const p = findPlayer(username)
+  if (!p) { toast(`Player "${username}" not found`, 'error'); return }
+  await removePlayerByUsername(p.username)
+  document.getElementById('remove-user').value = ''
+}
+
+async function removePlayerByUsername(username) {
+  const p = findPlayer(username)
+  if (!p) { toast('Player not found', 'error'); return }
+  const { error } = await sb.from('duck_commands').delete().eq('user_id', p.user_id)
+  if (error) { toast('Failed: ' + error.message, 'error'); return }
+  toast(`Removed ${p.display_name||p.username}`, 'success')
+  fetchPlayers()
+}
+
+async function doForceWin() {
+  const wName = document.getElementById('fw-winner').value.trim()
+  const lName = document.getElementById('fw-loser').value.trim()
+  const w = findPlayer(wName), l = findPlayer(lName)
+  if (!w) { toast(`Winner "${wName}" not found`, 'error'); return }
+  if (!l) { toast(`Loser "${lName}" not found`, 'error'); return }
+  if (w.user_id === l.user_id) { toast('Winner and loser must be different players', 'error'); return }
+
+  const K = 32
+  const expected = 1 / (1 + Math.pow(10, (l.elo - w.elo) / 400))
+  const change = Math.max(1, Math.round(K * (1 - expected)))
+  const newWElo = w.elo + change
+  const newLElo = Math.max(100, l.elo - change)
+
+  const { error: e1 } = await sb.from('duck_commands').update({ elo:newWElo, wins:(w.wins||0)+1, streak:Math.max(0,w.streak||0)+1, best_elo:Math.max(newWElo,w.best_elo||0) }).eq('user_id', w.user_id)
+  const { error: e2 } = await sb.from('duck_commands').update({ elo:newLElo, losses:(l.losses||0)+1, streak:Math.min(0,l.streak||0)-1 }).eq('user_id', l.user_id)
+  const { error: e3 } = await sb.from('match_history').insert({ timestamp:new Date().toISOString(), reported_by:'dashboard', guild_id:'dashboard', result:'win', change, forced:true, player1_id:w.user_id, player1_name:w.display_name||w.username, player1_elo_before:w.elo, player1_elo_after:newWElo, player2_id:l.user_id, player2_name:l.display_name||l.username, player2_elo_before:l.elo, player2_elo_after:newLElo })
+
+  if (e1||e2||e3) { toast('Error applying result', 'error'); return }
+  toast(`${w.display_name||w.username} beat ${l.display_name||l.username} (+${change}/-${change} ELO)`, 'success')
+  document.getElementById('fw-winner').value=''
+  document.getElementById('fw-loser').value=''
+  fetchPlayers(); fetchHistory()
+}
+
+async function undoLast() {
+  if (!allHistory.length) { toast('No match history to undo', 'error'); return }
+  const last = allHistory[0]
+  const p1 = allPlayers.find(p => p.user_id === last.player1_id)
+  const p2 = allPlayers.find(p => p.user_id === last.player2_id)
+
+  if (p1) await sb.from('duck_commands').update({ elo: last.player1_elo_before }).eq('user_id', p1.user_id)
+  if (p2) await sb.from('duck_commands').update({ elo: last.player2_elo_before }).eq('user_id', p2.user_id)
+  await sb.from('match_history').delete().eq('id', last.id)
+
+  toast(`Undid match: ${last.player1_name} vs ${last.player2_name}`, 'success')
+  fetchPlayers(); fetchHistory()
+}
+
+async function doClearHistory() {
+  const { error } = await sb.from('match_history').delete().neq('id', 0)
+  if (error) { toast('Failed: ' + error.message, 'error'); return }
+  toast('Match history cleared', 'success')
+  fetchHistory()
+}
+
+async function doNewSeason() {
+  const name = document.getElementById('new-season-name').value.trim() || 'New Season'
+  const { error: e1 } = await sb.from('duck_commands').update({ elo:1000, wins:0, losses:0, draws:0, streak:0, best_streak:0, best_elo:1000, total_elo_gained:0, total_elo_lost:0 }).neq('user_id','')
+  const { error: e2 } = await sb.from('match_history').delete().neq('id', 0)
+  const { data: existing } = await sb.from('settings').select('id').limit(1).maybeSingle()
+  if (existing) { await sb.from('settings').update({ season_name: name }).eq('id', existing.id) }
+  else { await sb.from('settings').insert({ season_name: name }) }
+  if (e1||e2) { toast('Error during season reset', 'error'); return }
+  toast(`New season "${name}" started! All ELOs reset.`, 'success')
+  document.getElementById('new-season-name').value=''
+  fetchPlayers(); fetchHistory(); fetchSettings()
+}
+
+async function doSaveSeasonName() {
+  const name = document.getElementById('admin-season-name').value.trim()
+  if (!name) { toast('Enter a season name', 'error'); return }
+  const { data: existing } = await sb.from('settings').select('id').limit(1).maybeSingle()
+  if (existing) { await sb.from('settings').update({ season_name: name }).eq('id', existing.id) }
+  else { await sb.from('settings').insert({ season_name: name }) }
+  toast(`Season name saved: "${name}"`, 'success')
+}
+
+/* ═══ BOOT ═════════════════════════════════════════════ */
 checkConfig()
 </script>
 </body>
